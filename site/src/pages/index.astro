@@ -76,6 +76,7 @@ const examples = [
           Get the CLI <ChevronRight />
         </a>
       </div>
+      <a class="compare-link" href="#compare">Compare with Docker Desktop <ChevronRight /></a>
     </div>
     {capture && (
       <figure class="product">
@@ -88,6 +89,35 @@ const examples = [
         />
       </figure>
     )}
+  </section>
+  <section id="compare" class="wrap block" aria-labelledby="compare-title">
+    <div class="eyebrow">Ubuntu x64 / Side by side</div>
+    <h2 id="compare-title">Gocker vs. Docker Desktop</h2>
+    <div class="comparison glass">
+      <article>
+        <div class="eyebrow">Gocker download</div>
+        <strong>4.76 MB</strong>
+        <p>Docker Desktop’s package is <b>504.88 MB</b>. Gocker includes the CLI and installs Podman separately.</p>
+      </article>
+      <article>
+        <div class="eyebrow">Virtual machines required</div>
+        <strong>0 VMs</strong>
+        <p>Gocker runs containers directly on Linux with rootless Podman. Docker Desktop runs them in a VM.</p>
+      </article>
+      <article>
+        <div class="eyebrow">Published ports</div>
+        <strong>Localhost</strong>
+        <p>Gocker keeps ports on <b>127.0.0.1</b>. Docker publishes to all host addresses by default unless you specify one.</p>
+      </article>
+    </div>
+    <p class="evidence">
+      Ubuntu x64 .deb downloads for
+      <a href="https://github.com/Arhaan-Siddiquee/Gocker/releases/tag/v0.1.0-alpha.1">Gocker 0.1.0-alpha.1</a>
+      and <a href="https://docs.docker.com/desktop/release-notes/#41030">Docker Desktop 4.103.0</a>.
+      Sizes exclude separate dependencies. Installed size and memory use vary by setup.
+      <a href="https://docs.docker.com/desktop/setup/install/linux/">Linux VM requirements</a> ·
+      <a href="https://docs.docker.com/engine/network/port-publishing/#setting-the-default-bind-address-for-containers">Port defaults</a>
+    </p>
   </section>
   <section id="features" class="wrap block">
     <div class="eyebrow">01 / Workspace</div>
@@ -214,3 +244,37 @@ const examples = [
       }),
   )
 </script>
+
+<style>
+  .compare-link {
+    font-size: 13px;
+    margin-top: 18px;
+    color: #c5d5e6;
+  }
+  .compare-link :global(svg) { transform: rotate(90deg); width: 14px; }
+  .compare-link:hover { color: white; }
+  .comparison {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: radial-gradient(ellipse at bottom left, #18354e88, transparent 70%), #0f1319;
+    overflow: hidden;
+  }
+  .comparison article { padding: clamp(22px, 3vw, 36px); }
+  .comparison article + article { border-left: var(--line); }
+  .comparison strong {
+    display: block;
+    margin: 17px 0 13px;
+    font-size: clamp(30px, 3.4vw, 47px);
+    font-weight: 540;
+    letter-spacing: -.055em;
+    color: #e0efff;
+  }
+  .comparison b { font-weight: 530; color: #d5e0ec; }
+  .evidence { margin-top: 18px; color: var(--dim); font-size: 13px; }
+  .evidence a { display: inline; color: #c2d6ed; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 820px) {
+    .comparison { grid-template-columns: 1fr; }
+    .comparison article + article { border-left: none; border-top: var(--line); }
+    .comparison strong { margin: 7px 0; }
+  }
+</style>
