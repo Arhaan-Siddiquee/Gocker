@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p out
-go build -o out/gocker ./cmd/gocker
+test -x out/gocker || go build -o out/gocker ./cmd/gocker
 g="$PWD/out/gocker"
 "$g" doctor
 "$g" pull docker.io/library/alpine:3.21

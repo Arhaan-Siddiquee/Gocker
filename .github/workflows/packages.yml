@@ -1,0 +1,59 @@
+name: Native packages
+on:
+  push:
+    paths: ['packaging/**', '.github/workflows/packages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev xvfb xdotool imagemagick tesseract-ocr
+      - run: npm ci --prefix web && npm run build --prefix web
+      - shell: bash
+        run: |
+          go test ./internal/... ./cmd/...
+          VERSION=$(cat packaging/version) bash packaging/build.sh
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          cmp /usr/bin/gocker out/gocker
+          cmp /usr/bin/gocker-desktop out/gocker-desktop
+          bash tests/runtime.sh
+          xvfb-run -a -s "-screen 0 1440x960x24" dbus-run-session -- bash tests/desktop.sh
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive -Path (Get-Item dist/*.zip).FullName -DestinationPath extracted
+          $app = Start-Process .\extracted\gocker-desktop.exe -PassThru
+          Start-Sleep 8
+          if ($app.HasExited -or $app.MainWindowHandle -eq 0) { throw 'No desktop window' }
+          Stop-Process -Id $app.Id
+      - if: runner.os == 'macOS'
+        run: |
+          "out/Gocker Desktop.app/Contents/MacOS/gocker-desktop" &
+          pid=$!
+          sleep 8
+          kill -0 "$pid"
+          kill "$pid"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.os }}
+          path: dist/
+          if-no-files-found: error
