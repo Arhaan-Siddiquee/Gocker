@@ -25,7 +25,7 @@ jobs:
           go build -o out/gocker ./cmd/gocker
           go build -tags desktop,production,webkit2_41 -o out/gocker-desktop .
           go test -race -tags desktop,production,webkit2_41 ./...
-      - run: xvfb-run -a -s "-screen 0 1440x960x24" dbus-run-session -- bash tests/desktop.sh
+      - run: xvfb-run -a -s "-screen 0 1440x960x24" bash tests/desktop.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

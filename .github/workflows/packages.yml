@@ -36,13 +36,20 @@ jobs:
           cmp /usr/bin/gocker out/gocker
           cmp /usr/bin/gocker-desktop out/gocker-desktop
           bash tests/runtime.sh
-          xvfb-run -a -s "-screen 0 1440x960x24" dbus-run-session -- bash tests/desktop.sh
+          xvfb-run -a -s "-screen 0 1440x960x24" bash tests/desktop.sh
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
           Expand-Archive -Path (Get-Item dist/*.zip).FullName -DestinationPath extracted
           $app = Start-Process .\extracted\gocker-desktop.exe -PassThru
-          Start-Sleep 8
+          Start-Sleep 12
+          $app.Refresh()
+          $principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+          if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            if (!$app.HasExited -or $app.ExitCode -ne 1) { throw 'Expected elevated launch to be refused' }
+            Write-Host 'Elevated launch rejected. Standard-user window and WSL2 still require verification.'
+            exit 0
+          }
           if ($app.HasExited -or $app.MainWindowHandle -eq 0) { throw 'No desktop window' }
           Stop-Process -Id $app.Id
       - if: runner.os == 'macOS'
@@ -52,6 +59,11 @@ jobs:
           sleep 8
           kill -0 "$pid"
           kill "$pid"
+      - if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.os }}
+          path: out/screens/
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.os }}

@@ -31,7 +31,7 @@ case "$os" in
     install -m644 shared/mark.svg "$d/usr/share/icons/hicolor/scalable/apps/gocker.svg"
     cat >"$d/DEBIAN/control" <<EOF
 Package: gocker-desktop
-Version: ${v/-/~}
+Version: $(echo "$v" | tr - "~")
 Architecture: $arch
 Maintainer: Gocker <85843373+Arhaan-Siddiquee@users.noreply.github.com>
 Depends: libwebkit2gtk-4.1-0, libgtk-3-0, podman (>= 4.9), uidmap, slirp4netns, dbus-user-session
