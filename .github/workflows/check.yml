@@ -1,5 +1,8 @@
 name: Verify
-on: [push, pull_request]
+on:
+  push:
+    paths: ["**.go", "go.mod", "go.sum", "tests/runtime.sh", ".github/workflows/check.yml"]
+  pull_request:
 permissions:
   contents: read
 jobs:

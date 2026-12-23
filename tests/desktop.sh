@@ -1,6 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p out/screens
+export WEBKIT_DISABLE_DMABUF_RENDERER=1
+capture_first_launch(){
+  local empty
+  empty=$(mktemp -d)
+  PATH="$empty" XDG_CONFIG_HOME="$empty" ./out/gocker-desktop &
+  local app=$!
+  local window
+  window=$(timeout 35 xdotool search --sync --onlyvisible --name 'Gocker Desktop' | head -1)
+  sleep 5
+  import -window "$window" out/screens/setup.png
+  xdotool mousemove --window "$window" 108 726 click 1
+  sleep 1
+  import -window "$window" out/screens/help.png
+  kill "$app"
+  wait "$app" || true
+}
+capture_first_launch
 g="$PWD/out/gocker"
 "$g" create-network workspace
 "$g" create-volume web-data
@@ -9,7 +26,6 @@ g="$PWD/out/gocker"
 "$g" run --name web-server --port 17892:8080 --network workspace --volume web-data:/data docker.io/library/busybox:1.37 sh -c 'echo ready > /data/index.html; exec httpd -f -p 8080 -h /data'
 "$g" run --name worker --network workspace docker.io/library/alpine:3.21 sh -c 'echo ready; sleep 900'
 "$g" doctor | jq '{Containers,Stats,Volumes,Warnings}'
-export WEBKIT_DISABLE_DMABUF_RENDERER=1
 ./out/gocker-desktop &
 pid=$!
 trap 'kill "$pid" || true' EXIT

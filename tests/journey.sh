@@ -24,6 +24,17 @@ for i in $(seq 1 150); do
     curl -fsS http://127.0.0.1:17893 | grep ui-ready
     ./out/gocker inspect ui-check | jq -e '.[0].NetworkSettings.Networks["ui-network"].IPAddress | length>0'
     ./out/gocker inspect-image localhost/ui-test:dev | jq -e '.[0].Labels.flavor == "gui" or .[0].Config.Labels.flavor == "gui"'
+    kill "$pid"
+    wait "$pid" || true
+    ./out/gocker-desktop &
+    pid=$!
+    reopened=$(timeout 30 xdotool search --sync --onlyvisible --name 'Gocker Desktop' | head -1)
+    sleep 7
+    xdotool mousemove --window "$reopened" 105 195 click 1
+    sleep 2
+    import -window "$reopened" out/screens/reopened.png
+    tesseract out/screens/reopened.png out/screens/reopened 2>/dev/null
+    grep -Eiq 'ui.check|17893' out/screens/reopened.txt
     ./out/gocker stop ui-check
     ./out/gocker rm ui-check
     ./out/gocker remove-volume ui-storage
