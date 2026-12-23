@@ -33,6 +33,7 @@ jobs:
           source=$(jq -er .source .github/release.json)
           [[ "$run" =~ ^[0-9]+$ && "$source" =~ ^[a-f0-9]{40}$ ]]
           git merge-base --is-ancestor "$source" HEAD
+          git diff --exit-code "$source" HEAD -- '*.go' ':!*_test.go' go.mod go.sum shared/ web/ packaging/ wails.json
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$source" \
             '.head_sha==$sha and .head_branch=="main" and .event=="push" and .path==".github/workflows/packages.yml"'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" >jobs.json
@@ -68,4 +69,4 @@ jobs:
       - name: Publish alpha
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$TAG" release/* --target "$SOURCE" --prerelease --title "Gocker Desktop and CLI $TAG" --notes-file notes.md
+        run: gh release create "$TAG" release/* --target "$GITHUB_SHA" --prerelease --title "Gocker Desktop and CLI $TAG" --notes-file notes.md
