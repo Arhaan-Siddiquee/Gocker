@@ -1,0 +1,43 @@
+{
+  "tag_name": "v0.1.0-alpha.1",
+  "published_at": "2026-12-23T18:52:07Z",
+  "html_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/tag/v0.1.0-alpha.1",
+  "prerelease": true,
+  "assets": [
+    {
+      "name": "gocker-desktop-linux-amd64.deb",
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-desktop-linux-amd64.deb",
+      "digest": "sha256:2f0c743f92ee1c98641a0868fe7f7fdf98d6a539e91b002129effc2f005337a4"
+    },
+    {
+      "name": "gocker-desktop-linux-arm64.deb",
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-desktop-linux-arm64.deb",
+      "digest": "sha256:98eccdac35db0c641f32005512f856a71e8f42882657661f3a9d7adcefc7e4d5"
+    },
+    {
+      "name": "gocker-desktop-windows-amd64.zip",
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-desktop-windows-amd64.zip",
+      "digest": "sha256:b350eda47a0d1d26c1f92d107244f5bbccbeb2d828105cffa19afffc0ee5a53b"
+    },
+    {
+      "name": "gocker-linux-amd64",
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-linux-amd64",
+      "digest": "sha256:18d8d8a5171142588728a28bcfc39eb7a89ab1edf082839f6f5cae19e7a0b202"
+    },
+    {
+      "name": "gocker-linux-arm64",
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-linux-arm64",
+      "digest": "sha256:f44167b188766231417f244904ff49b58391a32a6ed8b3b0fcc8e007a3c1dace"
+    },
+    {
+      "name": "gocker-windows-amd64.exe",
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-windows-amd64.exe",
+      "digest": "sha256:cb43d37f80d9235c279341079a4a091988a1c89afeffd14435ec5849c6b9c5b5"
+    },
+    {
+      "name": "SHA256SUMS",
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/SHA256SUMS",
+      "digest": "sha256:da47d8fd07e4e5eaf70b4bd9ba173523b769b0b44361dbaf5517783be1b2883a"
+    }
+  ]
+}

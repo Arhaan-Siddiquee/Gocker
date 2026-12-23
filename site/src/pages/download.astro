@@ -1,4 +1,5 @@
 ---
+import verified from '../release.json'
 import Layout from '../Layout.astro'
 import { ArrowUpRight, ArrowDownToLine, Monitor, SquareTerminal } from '@lucide/astro'
 const repo = 'https://github.com/Arhaan-Siddiquee/Gocker'
@@ -9,6 +10,7 @@ const releases = (
     .then((r) => (r.ok ? r.json() : []))
     .catch(() => [])
 ).filter((r: any) => !r.draft)
+if (!releases.length || releases[0].published_at < verified.published_at) releases.unshift(verified)
 const files = releases[0]?.assets ?? []
 const checksum = files.find((a: { name: string }) => a.name === 'SHA256SUMS')
 const coverage = (key: string) => {
