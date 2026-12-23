@@ -1,0 +1,33 @@
+name: Desktop
+on:
+  push:
+    paths-ignore: ['site/**', '**.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y podman libwebkit2gtk-4.1-dev xvfb xdotool imagemagick tesseract-ocr
+      - run: npm ci --prefix web && npm run build --prefix web
+      - run: |
+          go build -o out/gocker ./cmd/gocker
+          go build -tags desktop,production,webkit2_41 -o out/gocker-desktop .
+          go test -race -tags desktop,production,webkit2_41 ./...
+      - run: xvfb-run -a -s "-screen 0 1440x960x24" dbus-run-session -- bash tests/desktop.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-captures
+          path: out/screens/
