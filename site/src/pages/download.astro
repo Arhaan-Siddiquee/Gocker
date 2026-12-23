@@ -1,0 +1,22 @@
+---
+import Layout from '../Layout.astro'
+import {ArrowUpRight,ArrowDownToLine,Monitor,SquareTerminal} from '@lucide/astro'
+const repo='https://github.com/Arhaan-Siddiquee/Gocker'
+const releases=(await fetch('https://api.github.com/repos/Arhaan-Siddiquee/Gocker/releases?per_page=10',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():[]).catch(()=>[])).filter((r:any)=>!r.draft)
+const files=releases[0]?.assets??[]
+const platforms=[['linux-amd64','Ubuntu 24.04 · x64'],['linux-arm64','Ubuntu 24.04 · ARM64'],['windows-amd64','Windows · x64'],['darwin-arm64','macOS · Apple silicon'],['darwin-amd64','macOS · Intel']]
+---
+<Layout title="Download">
+<div class="subhead ambient"><div class="wrap"><div class="eyebrow">Distribution / GitHub Releases</div><h1>Download Gocker.</h1><p>Desktop includes the CLI. Choose the standalone binary for a terminal-only setup.</p></div></div>
+<div class="wrap downloads">
+ <div class="glass release"><span>{releases[0]?.tag_name??'Preview builds'} · {releases[0]?.prerelease?'Pre-release':'Availability'}</span><a href={repo+'/releases'}>GitHub Releases <ArrowUpRight/></a></div>
+ {[[Monitor,'Desktop','desktop'],[SquareTerminal,'Standalone CLI','cli']].map(([Icon,title,id])=><section id={String(id)} class="block">
+ <h2><Icon/>{title}</h2>
+ {platforms.map(([key,platform])=>{
+ const asset=files.find((a:any)=>a.name==='gocker-'+(id==='desktop'?'desktop-':'')+key+(id==='desktop'?(key.startsWith('linux')?'.deb':'.zip'):key.startsWith('windows')?'.exe':''))
+ return <div class="download"><b>{platform}</b>{asset?<a class="secondary" href={asset.browser_download_url}><ArrowDownToLine/>{asset.name}</a>:<span>Not published</span>}</div>})}
+ </section>)}
+ <section class="block"><h2>Installation and verification</h2><p>These are preview builds. Read the release notes for platform test coverage. Verify the SHA-256 digest before installing. Windows and macOS builds require a separate Podman installation and virtualization support.</p><a href="/docs#install" class="more">View setup instructions <ArrowUpRight/></a></section>
+ <section class="block"><h2>Release history</h2>{releases.map((r:any)=><div class="download"><a href={r.html_url}>{r.tag_name} <ArrowUpRight/></a><span>{String(r.published_at).slice(0,10)}</span></div>)}<a class="more" href={repo+'/releases'}>All releases and checksums <ArrowUpRight/></a></section>
+</div>
+</Layout>

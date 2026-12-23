@@ -1,0 +1,63 @@
+---
+import Layout from '../Layout.astro'
+import {Box,Network,Layers,Hammer,Database,SquareTerminal,ArrowDownToLine,ChevronRight,ArrowUpRight,Plus} from '@lucide/astro'
+import {existsSync} from 'node:fs'
+const capture=existsSync('public/overview.webp')
+const features=[
+ [Box,'Container controls','Start a service, follow its logs and check CPU and memory use while it runs.'],
+ [Network,'Live topology','Trace each container to its network. Inspect assigned IPs and local port mappings.'],
+ [Layers,'OCI images','Pull public images, sign in to a registry, inspect layers and push a new tag.'],
+ [Database,'Persistent storage','Attach named volumes or share a directory with a read-only bind mount.'],
+ [Hammer,'Local builds','Pick a project and Dockerfile, pass build arguments and follow the output.'],
+ [SquareTerminal,'Interactive shells','Open a shell in a running container or work in a dedicated Gocker CLI tab.']
+]
+const examples=[
+ ['Pull','gocker pull docker.io/library/alpine:3.21'],
+ ['Run','gocker run --name demo docker.io/library/alpine:3.21 sleep 3600'],
+ ['Inspect','gocker inspect demo'],
+ ['Shell','gocker exec demo'],
+ ['Clean up','gocker stop demo\ngocker rm demo']
+]
+---
+<Layout title="Local containers, one workspace">
+<section class="hero ambient">
+ <div class="intro wrap">
+ <div class="eyebrow pill"><span></span>Gocker Desktop &nbsp; / &nbsp; Developer preview</div>
+ <h1>Local containers.<br/><em>One workspace.</em></h1>
+ <p>Build images, trace networks and open a shell. Move between a native desktop and the CLI without losing your running containers.</p>
+ <div class="buttons"><a class="cta" href="/download#desktop"><ArrowDownToLine/>Download Gocker Desktop</a><a class="secondary" href="/download#cli"><SquareTerminal/>Get the CLI <ChevronRight/></a></div>
+ </div>
+ {capture&&<figure class="product"><img fetchpriority="high" src="/overview.webp" width="1340" height="860" alt="Gocker Desktop running on Linux with two containers connected to a workspace network"/></figure>}
+</section>
+<section id="features" class="wrap block">
+ <div class="eyebrow">01 / Workspace</div>
+ <h2>See what’s running.</h2>
+ <div class="grid">{features.map(([Icon,title,copy])=><article><div class="square"><Icon/></div><h3>{title}</h3><p>{copy}</p></article>)}</div>
+</section>
+<section class="wrap block split">
+ <div><div class="eyebrow">02 / Command line</div><h2>Pick up in the terminal.</h2><p>Run these commands in order. Open Desktop after the second step to see the same Alpine container. Type <code>exit</code> to leave the shell before cleanup.</p><a href="/docs#cli" class="more">Explore the CLI <ChevronRight/></a></div>
+ <div class="glass cli">
+ <div class="eyebrow"><SquareTerminal/> Shell commands</div>
+ {examples.map(([label,command])=><div><small>{label}</small><code>{command}</code><button aria-label={'Copy '+label+' command'}>Copy</button></div>)}
+ </div>
+</section>
+<section class="wrap block" id="architecture"><div class="eyebrow">03 / Architecture</div><h2>Your machine runs the workload.</h2>
+ <div class="architecture glass"><div><strong>Desktop</strong><small>Wails + React</small></div><b>+</b><div><strong>CLI</strong><small>Standalone binary</small></div><ChevronRight/><div><strong>Go engine</strong><small>Shared configuration</small></div><ChevronRight/><div><strong>Rootless Podman</strong><small>Local OCI runtime</small></div></div>
+ <p>Linux runs containers directly. Windows and macOS use a local Linux machine. Gocker opens no public management endpoint. The website serves downloads and guides.</p>
+</section>
+<section class="wrap block split"><div><div class="eyebrow">04 / Help</div><h2>Before you start.</h2><a class="more" href="/docs">Read the setup guide <ArrowUpRight/></a></div>
+ <div>{[
+ ['Do I need Docker Desktop?','No. Gocker uses rootless Podman. The Ubuntu package declares it as a dependency.'],
+ ['Can I work offline?','Yes, after installing the runtime and pulling the images you need. Registry operations, new dependencies and update checks need connectivity.'],
+ ['What happens when I close Desktop?','Detached containers remain in the runtime. Reopen Gocker or run gocker list to see them. Terminal sessions close with the app.'],
+ ['Where are credentials stored?','Registry tokens use your operating system’s keychain. Gocker creates a temporary private authentication file during registry operations.'],
+ ['Which platforms have been tested?','The downloads page lists published builds and their verification status. A preview build may be unsigned.']
+ ].map(([q,a])=><details><summary>{q}<Plus/></summary><p>{a}</p></details>)}</div>
+</section>
+</Layout>
+<script>
+ document.querySelectorAll<HTMLButtonElement>('.cli button').forEach(b=>b.onclick=async()=>{
+ try{await navigator.clipboard.writeText(b.previousElementSibling?.textContent??'');b.textContent='Copied'}catch{b.textContent='Select text'}
+ setTimeout(()=>b.textContent='Copy',1600)
+ })
+</script>

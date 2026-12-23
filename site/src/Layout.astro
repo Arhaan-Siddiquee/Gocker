@@ -1,0 +1,27 @@
+---
+import '@fontsource-variable/inter'
+import '../../shared/tokens.css'
+import './site.css'
+import mark from '../../shared/mark.svg?url'
+import {ArrowUpRight,ArrowDownToLine} from '@lucide/astro'
+const {title}=Astro.props
+---
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"/>
+ <meta name="viewport" content="width=device-width,initial-scale=1"/>
+ <meta name="description" content="Build, run and inspect local containers with Gocker Desktop and the Gocker CLI. A native workspace for rootless Podman."/>
+ <title>{title} · Gocker</title>
+ <link rel="icon" href={mark}/>
+</head>
+<body>
+<header><nav class="wrap">
+ <a class="brand" href="/"><img src={mark} width="28" height="28" alt=""/>Gocker</a>
+ <a href="/#features" class="optional">Features</a><a href="/docs">Docs</a>
+ <a href="https://github.com/Arhaan-Siddiquee/Gocker" class="optional">GitHub <ArrowUpRight/></a>
+ <a class="cta" href="/download"><ArrowDownToLine/> Download</a>
+</nav></header>
+<main><slot/></main>
+<footer class="wrap"><a class="brand" href="/"><img src={mark} width="22" alt=""/>Gocker</a><a href="/docs#security">Security & licensing</a><a href="https://github.com/Arhaan-Siddiquee/Gocker/releases">Releases</a><a href="https://github.com/Arhaan-Siddiquee/Gocker">GitHub <ArrowUpRight/></a></footer>
+</body></html>
