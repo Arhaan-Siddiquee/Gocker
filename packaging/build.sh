@@ -13,7 +13,10 @@ ext=''
 case "$os" in
   linux) tags+=,webkit2_41 ;;
   windows) ext=.exe ;;
-  darwin) ;;
+  darwin)
+    export MACOSX_DEPLOYMENT_TARGET=12.0
+    export CGO_LDFLAGS="-framework UniformTypeIdentifiers"
+    ;;
   *) exit 1 ;;
 esac
 go build -trimpath -ldflags "$ld" -o "out/gocker$ext" ./cmd/gocker

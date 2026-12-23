@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15, macos-15-intel]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -24,7 +24,7 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev xvfb xdotool imagemagick tesseract-ocr
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev xauth xvfb xdotool imagemagick tesseract-ocr
       - run: npm ci --prefix web && npm run build --prefix web
       - shell: bash
         run: |

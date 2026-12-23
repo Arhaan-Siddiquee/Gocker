@@ -1,15 +1,119 @@
-:root{color-scheme:dark;--text:#f1f4fa;--dim:#989fa9;--stroke:rgba(210,232,255,.11);--line:1px solid var(--stroke);--blue:#86c9ff;--green:#65daa2;--orange:#ffb689;--frost:rgba(18,21,26,.66);--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;font-family:"Inter Variable",system-ui,sans-serif;color:var(--text);background:#080a0e;font-feature-settings:"cv02","cv03","cv04","cv11"}
-*{box-sizing:border-box}
-body,h1,h2,h3,p{margin:0}
-button,input,textarea,select{font:inherit;color:inherit}
-a{color:inherit;text-decoration:none}
-button,a{transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
-button:enabled,a{cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #86c9ff;outline-offset:2px}
-.ambient{isolation:isolate;position:relative;background:radial-gradient(ellipse 65% 23% at 2% 64%,#407da9a8,transparent 68%),radial-gradient(ellipse 62% 30% at 14% 88%,#145a89,transparent 72%),radial-gradient(ellipse 53% 18% at 96% 44%,#395571a8,transparent 80%),linear-gradient(128deg,#0e151b,#060709 60%,#07090e)}
-.ambient:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 72% 4% at 1% 56%,#ace3ffdc,#387eb29c 40%,transparent 84%),radial-gradient(ellipse 48% 7% at 98% 45%,#87bad066,transparent);transform:skewY(-4deg);filter:blur(9px);z-index:-1;pointer-events:none}
-.glass{background:var(--frost);border:1px solid #ffffff21;border-radius:15px;box-shadow:inset 0 1px #ffffff06,0 16px 44px #0004;backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px)}
-.brand{display:inline-flex;align-items:center;gap:9px;font-weight:630;letter-spacing:-.04em;font-size:18px}
-.eyebrow{font:11px/1.5 var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
-.cta{display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:10px 17px;border-radius:30px;color:#10151b;background:#fafafa;border:1px solid white;font-size:13px;font-weight:570;box-shadow:0 2px 14px #0003}
-.cta:hover{background:#dbecff}
+:root {
+  color-scheme: dark;
+  --text: #f1f4fa;
+  --dim: #989fa9;
+  --stroke: rgba(210, 232, 255, 0.11);
+  --line: 1px solid var(--stroke);
+  --blue: #86c9ff;
+  --green: #65daa2;
+  --orange: #ffb689;
+  --frost: rgba(18, 21, 26, 0.66);
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  color: var(--text);
+  background: #080a0e;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+a {
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s,
+    box-shadow 0.18s;
+}
+button:enabled,
+a {
+  cursor: pointer;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #86c9ff;
+  outline-offset: 2px;
+}
+.ambient {
+  isolation: isolate;
+  position: relative;
+  background:
+    radial-gradient(ellipse 65% 23% at 2% 64%, #407da9a8, transparent 68%),
+    radial-gradient(ellipse 62% 30% at 14% 88%, #145a89, transparent 72%),
+    radial-gradient(ellipse 53% 18% at 96% 44%, #395571a8, transparent 80%),
+    linear-gradient(128deg, #0e151b, #060709 60%, #07090e);
+}
+.ambient:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 72% 4% at 1% 56%, #ace3ffdc, #387eb29c 40%, transparent 84%),
+    radial-gradient(ellipse 48% 7% at 98% 45%, #87bad066, transparent);
+  transform: skewY(-4deg);
+  filter: blur(9px);
+  z-index: -1;
+  pointer-events: none;
+}
+.glass {
+  background: var(--frost);
+  border: 1px solid #ffffff21;
+  border-radius: 15px;
+  box-shadow:
+    inset 0 1px #ffffff06,
+    0 16px 44px #0004;
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 630;
+  letter-spacing: -0.04em;
+  font-size: 18px;
+}
+.eyebrow {
+  font: 11px/1.5 var(--mono);
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cta {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 17px;
+  border-radius: 30px;
+  color: #10151b;
+  background: #fafafa;
+  border: 1px solid white;
+  font-size: 13px;
+  font-weight: 570;
+  box-shadow: 0 2px 14px #0003;
+}
+.cta:hover {
+  background: #dbecff;
+}

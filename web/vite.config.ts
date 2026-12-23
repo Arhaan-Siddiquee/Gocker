@@ -1,4 +1,8 @@
-import {defineConfig} from 'vite'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
-export default defineConfig({plugins:[react(),tailwind()],build:{target:'es2022'},server:{fs:{allow:['..']}}})
+export default defineConfig({
+  plugins: [react(), tailwind()],
+  build: { target: 'es2022' },
+  server: { fs: { allow: ['..'] } },
+})
