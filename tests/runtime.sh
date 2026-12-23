@@ -5,13 +5,16 @@ go build -o out/gocker ./cmd/gocker
 g="$PWD/out/gocker"
 "$g" doctor
 "$g" pull docker.io/library/alpine:3.21
+"$g" pull docker.io/library/busybox:1.37
+trap 'podman ps -a; podman logs gocker-check || true' ERR
 "$g" create-volume demo-data
 "$g" create-network demo-net
-"$g" run --name gocker-check --volume demo-data:/data --network demo-net --port 17891:8080 --env MESSAGE=ready --memory 128 --cpus 1 docker.io/library/alpine:3.21 sh -c 'echo "$MESSAGE" | tee /data/index.html; exec httpd -f -p 8080 -h /data'
-curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:17891/ | grep ready
+"$g" run --name gocker-check --volume demo-data:/data --network demo-net --port 17891:8080 --env MESSAGE=ready --memory 128 --cpus 1 docker.io/library/busybox:1.37 sh -c 'echo "$MESSAGE" | tee /data/index.html; exec httpd -f -p 8080 -h /data'
+curl -fsS --retry 6 --retry-delay 1 --retry-connrefused http://127.0.0.1:17891/ | grep ready
 "$g" stats
 "$g" inspect gocker-check | jq -e '.[0].NetworkSettings.Networks["demo-net"].IPAddress | length > 0'
-"$g" doctor | jq -e '.Containers | length > 0'
+"$g" doctor | tee out/health.json | jq -e '.Containers | length > 0'
+jq '{Containers,Stats,Volumes,Warnings}' out/health.json
 if "$g" remove-volume demo-data; then exit 1; fi
 "$g" restart gocker-check
 timeout 4 "$g" logs gocker-check >out/logs || test "$?" = 124

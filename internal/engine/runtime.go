@@ -332,6 +332,11 @@ func (e *Engine) Snapshot(ctx context.Context) Snapshot {
 			s.Warnings = append(s.Warnings, r.action+": "+r.err.Error())
 		}
 	}
+	if len(s.Containers) > 0 {
+		if err = details(ctx, s.Config, s.Containers); err != nil {
+			s.Warnings = append(s.Warnings, "Container details: "+err.Error())
+		}
+	}
 	if len(s.Volumes) > 0 {
 		var usage string
 		if err = fetch(ctx, s.Config, &usage, "system", "df", "--verbose"); err == nil {
@@ -362,4 +367,60 @@ func volumeUsage(text string) map[string]string {
 		}
 	}
 	return sizes
+}
+
+func details(ctx context.Context, c Config, rows []Row) error {
+	for start := 0; start < len(rows); start += 64 {
+		batch := rows[start:min(start+64, len(rows))]
+		args := []string{"container", "inspect"}
+		byID := map[string]Row{}
+		for _, row := range batch {
+			id, _ := row["Id"].(string)
+			if id == "" {
+				id, _ = row["ID"].(string)
+			}
+			if ident.MatchString(id) {
+				args = append(args, id)
+				byID[id] = row
+			}
+		}
+		if len(byID) == 0 {
+			continue
+		}
+		var data []struct {
+			ID              string
+			NetworkSettings struct {
+				Networks map[string]struct{ IPAddress, GlobalIPv6Address string }
+			}
+			Mounts []struct {
+				Name, Source, Destination string
+				RW                        bool
+			}
+		}
+		if err := fetch(ctx, c, &data, args...); err != nil {
+			return err
+		}
+		for _, item := range data {
+			row := byID[item.ID]
+			if row == nil {
+				continue
+			}
+			ips := map[string]string{}
+			for key, v := range item.NetworkSettings.Networks {
+				ips[key] = v.IPAddress
+				if ips[key] == "" {
+					ips[key] = v.GlobalIPv6Address
+				}
+			}
+			row["Addresses"] = ips
+			var names []string
+			for _, m := range item.Mounts {
+				if m.Name != "" {
+					names = append(names, m.Name)
+				}
+			}
+			row["Mounts"] = names
+		}
+	}
+	return nil
 }
