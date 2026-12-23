@@ -16,7 +16,7 @@ import (
 )
 
 const help = `Gocker • local container management
-  gocker doctor | version | shell | activity | init | start-vm | stop-vm
+  gocker doctor | version | shell | activity | setup | init | start-vm | stop-vm
   gocker list | images | networks | volumes | stats | disk
   gocker pull IMAGE | push IMAGE | tag SOURCE IMAGE | login HOST USER | logout HOST
   gocker create|run [--name NAME] [--network NAME] [--port 8080:80]
@@ -89,7 +89,7 @@ func parse(args []string) (q engine.Request, err error) {
 			q.Name = args[1]
 		}
 		return
-	case "list", "images", "networks", "volumes", "disk", "stats", "init", "start-vm", "stop-vm":
+	case "list", "images", "networks", "volumes", "disk", "stats", "setup", "init", "start-vm", "stop-vm":
 		if len(args) != 0 {
 			err = errors.New("unexpected argument")
 		}

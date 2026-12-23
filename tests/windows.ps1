@@ -1,14 +1,17 @@
+param([switch]$Runtime)
 $ErrorActionPreference = 'Stop'
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable hosted runner required' }
-$name = 'GockerTest'
-$dir = Join-Path $env:ProgramData 'GockerSmoke'
+$name = if ($Runtime) { 'GockerWSL' } else { 'GockerTest' }
+$dir = Join-Path $env:ProgramData $name
 $secret = ConvertTo-SecureString ("tA4!" + [guid]::NewGuid().ToString('N')) -AsPlainText -Force
 $user = New-LocalUser -Name $name -Password $secret -AccountExpires (Get-Date).AddHours(1)
 try {
   if (!(Get-LocalGroupMember -Group 'Users' | Where-Object SID -eq $user.SID)) { Add-LocalGroupMember -Group Users -Member $user }
   New-Item -ItemType Directory -Path $dir | Out-Null
   icacls $dir /grant "${name}:(OI)(CI)M"
-  Copy-Item out/gocker*.exe,tests/windows-user.ps1 $dir
+  Copy-Item out/gocker*.exe,tests/windows-user.ps1,tests/windows-runtime.ps1 $dir
+  Copy-Item dist/*-setup.exe "$dir\setup.exe"
+  if ($Runtime) { New-Item "$dir\runtime.flag" -ItemType File | Out-Null }
   $cred = [pscredential]::new("$env:COMPUTERNAME\$name",$secret)
   $proc = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList "-NoProfile -NonInteractive -File $dir\windows-user.ps1" -WorkingDirectory $dir -Credential $cred -LoadUserProfile -PassThru -RedirectStandardOutput "$dir\stdout" -RedirectStandardError "$dir\stderr"
   if (!$proc.WaitForExit(420000)) { throw 'Test session timed out' }

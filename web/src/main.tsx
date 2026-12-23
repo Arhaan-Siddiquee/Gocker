@@ -240,7 +240,7 @@ function Docs() {
       <section className="panel stack">
         <h2>Run your first container</h2>
         <p>
-          Install Podman 4.9 or newer. On macOS or Windows, create and start the gocker machine from
+          Install Podman 4.9 or newer. On macOS or Windows, set up the gocker machine from
           Settings. Linux uses your regular account.
         </p>
         <h3>1. Pull an image</h3>
@@ -425,7 +425,7 @@ function App() {
           ? 'Use rootless Podman 4.9+ with subordinate user IDs and cgroups v2. The Linux package installs the runtime dependency.'
           : 'Install Podman 4.9+ and enable ' +
             (s.Platform === 'windows' ? 'WSL2' : 'virtualization') +
-            '. Initialize the gocker machine once, then start it.'}
+            '. Setup creates the rootless gocker machine if needed, starts it and checks the connection. The first run downloads a Linux image.'}
       </p>
       <div className="flex gap-2 flex-wrap">
         <button onClick={() => api.Open('podman')}>
@@ -434,10 +434,9 @@ function App() {
         {s.Platform === 'windows' && <button onClick={() => api.Open('wsl')}>WSL2 guide</button>}
         {s.Platform !== 'linux' &&
           (!online ? (
-            <>
-              <button onClick={() => run({ Action: 'init' })}>Initialize VM</button>
-              <button onClick={() => run({ Action: 'start-vm' })}>Start VM</button>
-            </>
+            <button className="primary" onClick={() => run({ Action: 'setup' })}>
+              {s.Platform === 'windows' ? 'Set up and start WSL2' : 'Set up and start VM'}
+            </button>
           ) : (
             <button onClick={() => edit({ Action: 'stop-vm' })}>Stop VM</button>
           ))}

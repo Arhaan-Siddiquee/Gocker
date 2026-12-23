@@ -37,14 +37,7 @@ func binary() (string, error) {
 	if err == nil && filepath.IsAbs(p) {
 		return p, nil
 	}
-	if runtime.GOOS == "darwin" {
-		for _, s := range []string{"/opt/podman/bin/podman", "/opt/homebrew/bin/podman", "/usr/local/bin/podman"} {
-			if _, err := os.Stat(s); err == nil {
-				return s, nil
-			}
-		}
-	}
-	return "", errors.New("install Podman 4.9+ and restart Gocker to refresh PATH")
+	return installedPodman()
 }
 func invocation(ctx context.Context, c Config, args ...string) (*exec.Cmd, error) {
 	if os.Geteuid() == 0 {
@@ -66,6 +59,7 @@ func invocation(ctx context.Context, c Config, args ...string) (*exec.Cmd, error
 	}
 	cmd := exec.CommandContext(ctx, p, args...)
 	cmd.Env = append(os.Environ(), "LC_ALL=C")
+	platformCommand(cmd)
 	cmd.WaitDelay = 3 * time.Second
 	return cmd, nil
 }
@@ -225,6 +219,9 @@ func (e *Engine) Execute(ctx context.Context, q Request, out, stderr io.Writer) 
 	if err != nil {
 		return err
 	}
+	if q.Action == "setup" {
+		return e.connect(ctx, c, out)
+	}
 	if q.Action == "init" || q.Action == "start-vm" || q.Action == "stop-vm" {
 		return e.Setup(ctx, q.Action, out)
 	}
@@ -306,6 +303,11 @@ func (e *Engine) Snapshot(ctx context.Context) Snapshot {
 	ctx, cancel := context.WithTimeout(ctx, 22*time.Second)
 	defer cancel()
 	s.Info, err = probe(ctx, s.Config)
+	if err != nil && runtime.GOOS == "windows" {
+		if pre := prerequisites(ctx); pre != nil {
+			err = pre
+		}
+	}
 	if err != nil {
 		s.Problem = err.Error()
 		return s
