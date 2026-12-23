@@ -1,0 +1,10 @@
+{
+  "run": 51410785131,
+  "source": "3945750cd1e41b26485db543cf184f9472995cd5",
+  "platforms": [
+    "ubuntu-24.04",
+    "ubuntu-24.04-arm",
+    "windows-2025"
+  ],
+  "notes": "This developer preview includes Gocker Desktop and the standalone CLI. Both use local rootless Podman. Download the Desktop package for both tools or choose the standalone CLI for terminal use.\n\n- Ubuntu 24.04 x64 and ARM64 passed DEB installation, live Podman tests, desktop launch and resource discovery. The x64 GUI workflow also exercised image pull, network and volume creation, container launch, metrics, logs, interactive terminal, image build and CLI interoperability.\n- Windows x64 is an unsigned experimental portable archive. Keep both executables together. CI checked compilation, CLI startup and refusal to run the GUI elevated. Standard-user launch and WSL2 container operations remain unverified.\n\n[Installation and verification](https://gocker-desktop.vercel.app/docs#install) · [Project status](https://github.com/Arhaan-Siddiquee/Gocker/blob/main/PROJECT_STATUS.md)\n"
+}
