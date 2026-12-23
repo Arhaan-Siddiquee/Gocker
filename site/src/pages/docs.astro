@@ -1,46 +1,153 @@
 ---
 import Layout from '../Layout.astro'
-import {existsSync} from 'node:fs'
-const nav=['Install','First container','Networks and volumes','Builds','CLI','Troubleshooting','Security','Uninstall']
+import { existsSync } from 'node:fs'
+const nav = [
+  'Install',
+  'First container',
+  'Networks and volumes',
+  'Builds',
+  'CLI',
+  'Troubleshooting',
+  'Security',
+  'Uninstall',
+]
 ---
+
 <Layout title="Documentation">
-<div class="subhead ambient"><div class="wrap"><div class="eyebrow">Gocker / Documentation</div><h1>From pull to shell.</h1><p>Install the desktop app or CLI, launch a small web server and check the result from both interfaces.</p></div></div>
-<div class="wrap guide">
-<aside>{nav.map(n=><a href={'#'+n.toLowerCase().replaceAll(' ','-')}>{n}</a>)}</aside>
-<article>
-<section id="install"><h2>Install</h2>
-<p>Choose your processor on the <a href="/download">downloads page</a>. Only use published packages. Download SHA256SUMS from the same GitHub release, then compare your file’s digest. A matching checksum detects a damaged download. Check GitHub provenance as well when available.</p>
-<h3>Ubuntu 24.04</h3>
-<p>Use the AMD64 package for Intel or AMD, or ARM64 for an ARM system. Replace amd64 below if needed. Run the commands in your download folder.</p>
-<pre>{'sha256sum -c SHA256SUMS --ignore-missing\nsudo apt install ./gocker-desktop-linux-amd64.deb\ngocker doctor\ngocker-desktop'}</pre>
-<p>The package includes both applications and depends on Podman 4.9 or later. Open Gocker Desktop from the Applications menu as your regular user. An active graphical session, cgroups v2 and subordinate user and group IDs are required.</p>
-<h3>Windows · preview prerequisites</h3>
-<p>Enable <a href="https://learn.microsoft.com/windows/wsl/install">WSL2</a>, restart if prompted, then install <a href="https://podman.io/docs/installation">Podman</a> and the Microsoft WebView2 runtime. Check the digest in PowerShell using <code>Get-FileHash .\gocker-desktop-windows-amd64.zip</code>. Extract both executables into the same directory. Launch gocker-desktop.exe as a standard user.</p>
-<h3>macOS · preview prerequisites</h3>
-<p>Install Podman with its Linux machine provider. Verify the ZIP with <code>shasum -a 256</code> and compare the result with SHA256SUMS. Move the extracted app into Applications. Preview builds may lack Apple notarization. If the OS blocks a build, leave the protection enabled and use a verified alternative.</p>
-<p>On Windows or macOS, choose Initialize VM once in Settings, then Start VM. This downloads a Linux system and creates the rootless connection named gocker. The CLI equivalents are <code>gocker init</code> and <code>gocker start-vm</code>. Check <code>gocker doctor</code> before pulling an image.</p>
-<h3>CLI only</h3>
-<p>Install Podman first. Verify the matching binary and rename it to gocker, or gocker.exe on Windows. On Linux or macOS run <code>chmod +x gocker</code> and move the binary to a directory on your PATH. Both interfaces use the same account and runtime.</p>
-</section>
-<section id="first-container"><h2>First container</h2>
-<p>Open Images → Pull image. Enter <code>docker.io/library/busybox:1.37</code>. Once the manifest has been written, open Networks and create lab. In Volumes create web-data.</p>
-<p>Return to Images, click the play icon for BusyBox and name the container web. Select lab. Enter <code>8080:8080</code> in Ports. Add a named mount from web-data to <code>/data</code> and clear Read only for this example. Paste this command and choose Run container.</p>
-<pre>{`sh -c 'echo ready | tee /data/index.html; exec httpd -f -p 8080 -h /data'`}</pre>
-<p>Visit <code>http://127.0.0.1:8080</code> on the same computer. You should see “ready”. In Containers, open Logs to see that message. Choose the terminal icon and type <code>cat /data/index.html</code>. Type <code>exit</code> to end the shell. Ctrl+Shift+C and Ctrl+Shift+V copy and paste. On macOS use Command+C and Command+V.</p>
-{existsSync('public/containers.webp')&&<img src="/containers.webp" alt="Gocker Desktop container controls in a Linux test session"/>}
-<p>Check the same workload with <code>gocker inspect web</code>. Close and reopen Desktop. Stop and remove web when finished. The named volume stays available.</p>
-</section>
-<section id="networks-and-volumes"><h2>Networks and volumes</h2>
-<p>Open Networks to see the assigned address, published ports and connected containers. Use the connect and disconnect controls to change membership. Open the topology nodes for complete inspection data. Stopped containers may have no current IP.</p>
-<p>Port mappings publish TCP on IPv4 loopback only. For a bind mount, select a directory available to the runtime. Inside a VM the same path must be shared with Linux. Use read-only access unless the workload needs to write. Never mount an entire home directory or a runtime socket into an untrusted image.</p>
-<p>Storage root changes on Linux switch the active container store. Stop workloads and back up data first. Changing the location does not migrate existing images or volumes. Restore the old path to view them again.</p>
-</section>
-<section id="builds"><h2>Builds and registries</h2>
-<p>In Builds, select the local project directory, choose its Dockerfile and name the output <code>localhost/demo:dev</code>. Add one argument per line, for example <code>VERSION=1</code>. Review the streamed build stages and inspect the resulting image. Cancelling interrupts the runtime client. Check the image list after cancellation, especially with a VM.</p>
-<p>Use a trusted build context. Exclude keys and environment files via .containerignore. Under Settings, enter the registry hostname and a scoped token. Tag the local image with a full registry path before pushing. Forget credentials when done.</p>
-</section>
-<section id="cli"><h2>CLI reference</h2><p>Run <code>gocker help</code> for every supported flag. The CLI uses JSON for inventory and inspection.</p>
-<pre>{`gocker pull docker.io/library/alpine:3.21
+  <div class="subhead ambient">
+    <div class="wrap">
+      <div class="eyebrow">Gocker / Documentation</div>
+      <h1>From pull to shell.</h1>
+      <p>
+        Install the desktop app or CLI, launch a small web server and check the result from both
+        interfaces.
+      </p>
+    </div>
+  </div>
+  <div class="wrap guide">
+    <aside>
+      {nav.map((n) => (
+        <a href={'#' + n.toLowerCase().replaceAll(' ', '-')}>{n}</a>
+      ))}
+    </aside>
+    <article>
+      <section id="install">
+        <h2>Install</h2>
+        <p>
+          Choose your processor on the <a href="/download">downloads page</a>. Only use published
+          packages. Download SHA256SUMS from the same GitHub release, then compare your file’s digest. A
+          matching checksum detects a damaged download. Check GitHub provenance as well when available.
+        </p>
+        <p>
+          When GitHub CLI is available, verify the release attestation as well. Replace FILE with the
+          package name.
+        </p>
+        <pre>gh attestation verify FILE --repo Arhaan-Siddiquee/Gocker</pre>
+        <h3>Ubuntu 24.04</h3>
+        <p>
+          Use the AMD64 package for Intel or AMD, or ARM64 for an ARM system. Replace amd64 below if
+          needed. Run the commands in your download folder.
+        </p>
+        <pre>{'sha256sum -c SHA256SUMS --ignore-missing\nsudo apt install ./gocker-desktop-linux-amd64.deb\ngocker doctor\ngocker-desktop'}</pre>
+        <p>
+          The package includes both applications and depends on Podman 4.9 or later. Open Gocker Desktop
+          from the Applications menu as your regular user. An active graphical session, cgroups v2 and
+          subordinate user and group IDs are required.
+        </p>
+        <h3>Windows · preview prerequisites</h3>
+        <p>
+          Enable <a href="https://learn.microsoft.com/windows/wsl/install">WSL2</a>, restart if prompted,
+          then install <a href="https://podman.io/docs/installation">Podman</a> and the Microsoft
+          WebView2 runtime. Check the digest in PowerShell using{' '}
+          <code>Get-FileHash .\gocker-desktop-windows-amd64.zip</code>. Extract both executables into the
+          same directory. Launch gocker-desktop.exe as a standard user.
+        </p>
+        <h3>macOS · preview prerequisites</h3>
+        <p>
+          Install Podman with its Linux machine provider. Verify the ZIP with <code>shasum -a 256</code>{' '}
+          and compare the result with SHA256SUMS. Move the extracted app into Applications. Preview
+          builds may lack Apple notarization. If the OS blocks a build, leave the protection enabled and
+          use a verified alternative.
+        </p>
+        <p>
+          On Windows or macOS, choose Initialize VM once in Settings, then Start VM. This downloads a
+          Linux system and creates the rootless connection named gocker. The CLI equivalents are{' '}
+          <code>gocker init</code> and <code>gocker start-vm</code>. Check <code>gocker doctor</code>{' '}
+          before pulling an image.
+        </p>
+        <h3>CLI only</h3>
+        <p>
+          Install Podman first. Verify the matching binary and rename it to gocker, or gocker.exe on
+          Windows. On Linux or macOS run <code>chmod +x gocker</code> and move the binary to a directory
+          on your PATH. Both interfaces use the same account and runtime.
+        </p>
+      </section>
+      <section id="first-container">
+        <h2>First container</h2>
+        <p>
+          Open Images → Pull image. Enter <code>docker.io/library/busybox:1.37</code>. Once the manifest
+          has been written, open Networks and create lab. In Volumes create web-data.
+        </p>
+        <p>
+          Return to Images, click the play icon for BusyBox and name the container web. Select lab. Enter{' '}
+          <code>8080:8080</code> in Ports. Add a named mount from web-data to <code>/data</code> and
+          clear Read only for this example. Paste this command and choose Run container.
+        </p>
+        <pre>{`sh -c 'echo ready | tee /data/index.html; exec httpd -f -p 8080 -h /data'`}</pre>
+        <p>
+          Visit <code>http://127.0.0.1:8080</code> on the same computer. You should see “ready”. In
+          Containers, open Logs to see that message. Choose the terminal icon and type{' '}
+          <code>cat /data/index.html</code>. Type <code>exit</code> to end the shell. Ctrl+Shift+C and
+          Ctrl+Shift+V copy and paste. On macOS use Command+C and Command+V.
+        </p>
+        {existsSync('public/containers.webp') && (
+          <img src="/containers.webp" alt="Gocker Desktop container controls in a Linux test session" />
+        )}
+        <p>
+          Check the same workload with <code>gocker inspect web</code>. Close and reopen Desktop. Stop
+          and remove web when finished. The named volume stays available.
+        </p>
+      </section>
+      <section id="networks-and-volumes">
+        <h2>Networks and volumes</h2>
+        <p>
+          Open Networks to see the assigned address, published ports and connected containers. Use the
+          connect and disconnect controls to change membership. Open the topology nodes for complete
+          inspection data. Stopped containers may have no current IP.
+        </p>
+        <p>
+          Port mappings publish TCP on IPv4 loopback only. For a bind mount, select a directory available
+          to the runtime. Inside a VM the same path must be shared with Linux. Use read-only access
+          unless the workload needs to write. Never mount an entire home directory or a runtime socket
+          into an untrusted image.
+        </p>
+        <p>
+          Storage root changes on Linux switch the active container store. Stop workloads and back up
+          data first. Changing the location does not migrate existing images or volumes. Restore the old
+          path to view them again.
+        </p>
+      </section>
+      <section id="builds">
+        <h2>Builds and registries</h2>
+        <p>
+          In Builds, select the local project directory, choose its Dockerfile and name the output{' '}
+          <code>localhost/demo:dev</code>. Add one argument per line, for example <code>VERSION=1</code>.
+          Review the streamed build stages and inspect the resulting image. Cancelling interrupts the
+          runtime client. Check the image list after cancellation, especially with a VM.
+        </p>
+        <p>
+          Use a trusted build context. Exclude keys and environment files via .containerignore. Under
+          Settings, enter the registry hostname and a scoped token. Tag the local image with a full
+          registry path before pushing. Forget credentials when done.
+        </p>
+      </section>
+      <section id="cli">
+        <h2>CLI reference</h2>
+        <p>
+          Run <code>gocker help</code> for every supported flag. The CLI uses JSON for inventory and
+          inspection.
+        </p>
+        <pre>{`gocker pull docker.io/library/alpine:3.21
 gocker create-network lab
 gocker create-volume demo-data
 gocker run --name demo --network lab --volume demo-data:/data --cpus 1 --memory 128 docker.io/library/alpine:3.21 sleep 3600
@@ -48,25 +155,75 @@ gocker list
 gocker stats
 gocker inspect demo
 gocker exec demo`}</pre>
-<p>Type exit to return to the host shell. Use <code>gocker logs demo</code> to follow output. Press Ctrl+C to stop following. After you back up anything you want to keep, remove only the resources you created.</p>
-<pre>{`gocker stop demo
+        <p>
+          Type exit to return to the host shell. Use <code>gocker logs demo</code> to follow output.
+          Press Ctrl+C to stop following. After you back up anything you want to keep, remove only the
+          resources you created.
+        </p>
+        <pre>{`gocker stop demo
 gocker rm demo
 gocker remove-network lab
 gocker remove-volume demo-data`}</pre>
-</section>
-<section id="troubleshooting"><h2>Troubleshooting</h2>
-<p><strong>Offline engine.</strong> Open Settings → Diagnostics. Verify that <code>podman info</code> works as the same non-administrator account. On Linux, ask your administrator to configure non-overlapping ranges in /etc/subuid and /etc/subgid. On a VM check <code>podman machine list</code> and <code>podman system connection list</code> for gocker.</p>
-<p><strong>A container exits immediately.</strong> Read its logs. Some images need a long-running command. Minimal images may lack a shell or the executable you requested.</p>
-<p><strong>Missing metrics.</strong> Check the runtime cgroup version and delegated controllers. The overview shows aggregate container CPU as a fraction of runtime cores, memory used by the Linux host or VM and disk use on its storage filesystem.</p>
-<p><strong>Updates.</strong> Enable stable-release checks in Settings or open <a href="https://github.com/Arhaan-Siddiquee/Gocker/releases">GitHub Releases</a> for previews. Verify and install a new package over the old version. Back up critical data first.</p>
-</section>
-<section id="security"><h2>Security and licensing</h2>
-<p>The desktop uses Wails bindings and local process pipes. The CLI and desktop call the same Go code. The runtime manages namespaces, cgroups and container storage. Gocker rejects rootful runtimes. Rootless isolation still requires trusted workloads, patched dependencies and careful mount selection.</p>
-<p>Registry tokens are stored in the OS keychain and temporarily materialized in a private auth file. Linux needs a working Secret Service. Environment variables, build arguments, inspection output and logs may expose secrets. Share only redacted diagnostics.</p>
-<p>The public repository currently has no project-wide open-source license. Copyright remains with the respective owners. Third-party components retain their own licenses. See <a href="https://github.com/Arhaan-Siddiquee/Gocker/blob/main/SECURITY.md">security reporting</a>.</p>
-</section>
-<section id="uninstall"><h2>Uninstall</h2>
-<p>Forget registry credentials in Settings. Back up volumes and remove only containers you own. Quit Desktop. On Ubuntu run <code>sudo apt remove gocker-desktop</code>. On Windows remove the extracted folder. On macOS move the app to Trash. Delete a separately installed CLI from your PATH.</p>
-<p>On Windows and macOS use <code>gocker stop-vm</code> before removing the app. Removing a Podman machine erases its storage. Keep it if you still need any of its resources. Application settings and the last 300 operations live under gocker in your OS user configuration directory.</p>
-</section>
-</article></div></Layout>
+      </section>
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <p>
+          <strong>Offline engine.</strong> Open Settings → Diagnostics. Verify that{' '}
+          <code>podman info</code> works as the same non-administrator account. On Linux, ask your
+          administrator to configure non-overlapping ranges in /etc/subuid and /etc/subgid. On a VM check{' '}
+          <code>podman machine list</code> and <code>podman system connection list</code> for gocker.
+        </p>
+        <p>
+          <strong>A container exits immediately.</strong> Read its logs. Some images need a long-running
+          command. Minimal images may lack a shell or the executable you requested.
+        </p>
+        <p>
+          <strong>Missing metrics.</strong> Check the runtime cgroup version and delegated controllers.
+          The overview shows aggregate container CPU as a fraction of runtime cores, memory used by the
+          Linux host or VM and disk use on its storage filesystem.
+        </p>
+        <p>
+          <strong>Updates.</strong> Enable stable-release checks in Settings or open{' '}
+          <a href="https://github.com/Arhaan-Siddiquee/Gocker/releases">GitHub Releases</a> for previews.
+          Verify and install a new package over the old version. Back up critical data first.
+        </p>
+      </section>
+      <section id="security">
+        <h2>Security and licensing</h2>
+        <p>
+          The desktop uses Wails bindings and local process pipes. The CLI and desktop call the same Go
+          code. The runtime manages namespaces, cgroups and container storage. Gocker rejects rootful
+          runtimes. Rootless isolation still requires trusted workloads, patched dependencies and careful
+          mount selection.
+        </p>
+        <p>
+          Registry tokens are stored in the OS keychain and temporarily materialized in a private auth
+          file. Linux needs a working Secret Service. Environment variables, build arguments, inspection
+          output and logs may expose secrets. Share only redacted diagnostics.
+        </p>
+        <p>
+          The public repository currently has no project-wide open-source license. Copyright remains with
+          the respective owners. Third-party components retain their own licenses. See{' '}
+          <a href="https://github.com/Arhaan-Siddiquee/Gocker/blob/main/SECURITY.md">
+            security reporting
+          </a>
+          .
+        </p>
+      </section>
+      <section id="uninstall">
+        <h2>Uninstall</h2>
+        <p>
+          Forget registry credentials in Settings. Back up volumes and remove only containers you own.
+          Quit Desktop. On Ubuntu run <code>sudo apt remove gocker-desktop</code>. On Windows remove the
+          extracted folder. On macOS move the app to Trash. Delete a separately installed CLI from your
+          PATH.
+        </p>
+        <p>
+          On Windows and macOS use <code>gocker stop-vm</code> before removing the app. Removing a Podman
+          machine erases its storage. Keep it if you still need any of its resources. Application
+          settings and the last 300 operations live under gocker in your OS user configuration directory.
+        </p>
+      </section>
+    </article>
+  </div>
+</Layout>
