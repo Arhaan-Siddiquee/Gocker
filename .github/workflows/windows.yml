@@ -26,6 +26,7 @@ jobs:
         run: |
           $version = (Get-Content packaging/windows-version).Trim()
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DGockerVersion=$version" packaging/windows.iss
+      - run: go test ./internal/engine -run TestRejectUnverifiedClient
       - name: Standard user smoke test
         run: ./tests/windows.ps1
       - uses: actions/upload-artifact@v4
@@ -49,14 +50,5 @@ jobs:
           wsl --version
           Get-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform | Select-Object State
           Get-CimInstance Win32_Processor | Format-List VirtualizationFirmwareEnabled, SecondLevelAddressTranslationExtensions
-      - name: Install verified Podman client and exercise WSL2
-        run: |
-          Invoke-WebRequest 'https://github.com/podman-container-tools/podman/releases/download/v6.2.1/podman-installer-windows-amd64.msi' -OutFile podman.msi
-          if ((Get-FileHash podman.msi).Hash -ne 'f53a29fccb6ff1ae999c293c20f340bdc13f7dfb1e6359fe7e67e7d2da5fa23c') { throw 'Podman digest mismatch' }
-          $msi = Start-Process msiexec.exe -ArgumentList "/i $PWD\podman.msi /qn /norestart ALLUSERS=1 MACHINE_PROVIDER=wsl" -Wait -PassThru
-          if ($msi.ExitCode) { throw "MSI installation failed: $($msi.ExitCode)" }
-          $pod = Get-ChildItem "$env:ProgramFiles" -Recurse -Filter podman.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (!$pod) { throw 'No machine-wide Podman install' }
-          Write-Host "Podman installation $($pod.FullName)"
-          $env:PATH = "$($pod.DirectoryName);$env:PATH"
-          ./tests/windows.ps1 -Runtime
+      - name: Exercise first-run setup without preinstalling Podman
+        run: ./tests/windows.ps1 -Runtime

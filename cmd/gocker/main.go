@@ -16,6 +16,7 @@ import (
 )
 
 const help = `Gocker • local container management
+  On Windows, setup may request WSL installation and download a verified Podman client.
   gocker doctor | version | shell | activity | setup | init | start-vm | stop-vm
   gocker list | images | networks | volumes | stats | disk
   gocker pull IMAGE | push IMAGE | tag SOURCE IMAGE | login HOST USER | logout HOST

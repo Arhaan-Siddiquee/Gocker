@@ -423,19 +423,21 @@ function App() {
       <p>
         {s.Platform === 'linux'
           ? 'Use rootless Podman 4.9+ with subordinate user IDs and cgroups v2. The Linux package installs the runtime dependency.'
-          : 'Install Podman 4.9+ and enable ' +
-            (s.Platform === 'windows' ? 'WSL2' : 'virtualization') +
+          : s.Platform === 'windows'
+            ? 'Setup reuses Podman or downloads a verified copy for Gocker and starts a rootless Linux machine. If WSL is missing, Windows may ask for administrator approval. Finish installation, restart if prompted, then choose Set up Gocker again.'
+            : 'Install Podman 4.9+ and enable ' +
+            'virtualization' +
             '. Setup creates the rootless gocker machine if needed, starts it and checks the connection. The first run downloads a Linux image.'}
       </p>
       <div className="flex gap-2 flex-wrap">
-        <button onClick={() => api.Open('podman')}>
+        {s.Platform !== 'windows' && <button onClick={() => api.Open('podman')}>
           Install Podman <ExternalLink />
-        </button>
+        </button>}
         {s.Platform === 'windows' && <button onClick={() => api.Open('wsl')}>WSL2 guide</button>}
         {s.Platform !== 'linux' &&
           (!online ? (
             <button className="primary" onClick={() => run({ Action: 'setup' })}>
-              {s.Platform === 'windows' ? 'Set up and start WSL2' : 'Set up and start VM'}
+              {s.Platform === 'windows' ? 'Set up Gocker' : 'Set up and start VM'}
             </button>
           ) : (
             <button onClick={() => edit({ Action: 'stop-vm' })}>Stop VM</button>

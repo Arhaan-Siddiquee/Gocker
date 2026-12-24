@@ -49,7 +49,7 @@ func (e *Engine) connect(ctx context.Context, c Config, out io.Writer) error {
 		return errors.New("runtime setup is already in progress")
 	}
 	defer lock.Unlock()
-	if err = prerequisites(ctx); err != nil {
+	if err = prepareRuntime(ctx, out); err != nil {
 		return err
 	}
 	var machines []machine

@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+Set-Location "$env:LOCALAPPDATA\Programs\Gocker"
 $env:CONTAINERS_MACHINE_PROVIDER = 'wsl'
 $env:PATH = "$env:ProgramFiles\RedHat\Podman;$env:ProgramFiles\Podman;" + [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $env:PATH
 function Invoke-Gocker {
@@ -10,10 +10,13 @@ function Invoke-Gocker {
 Write-Host "Checking WSL"
 $env:WSL_UTF8 = "1"
 wsl.exe --status
-Write-Host "Checking Podman"
-podman.exe --version
+if (Get-Command podman.exe -ErrorAction SilentlyContinue) { throw 'Need a clean host' }
+$client = "$env:LOCALAPPDATA\Gocker\runtime\podman-6.2.1\podman.exe"
+if (Test-Path $client) { throw 'Unexpected preexisting runtime' }
 Invoke-Gocker setup
+$stamp = (Get-Item $client).LastWriteTimeUtc
 Invoke-Gocker setup
+if ((Get-Item $client).LastWriteTimeUtc -ne $stamp) { throw 'Client was reinstalled' }
 Invoke-Gocker doctor
 Invoke-Gocker pull docker.io/library/busybox:1.37
 Invoke-Gocker create-network win-net

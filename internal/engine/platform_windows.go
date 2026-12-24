@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"golang.org/x/sys/windows"
 	winreg "golang.org/x/sys/windows/registry"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -37,7 +38,13 @@ func installedPodman() (string, error) {
 			}
 		}
 	}
-	return "", errors.New("Podman for Windows is missing. Install it with the WSL provider, then test the connection again")
+	if dir, err := privateDir(); err == nil {
+		path := filepath.Join(dir, "podman.exe")
+		if st, err := os.Stat(path); err == nil && st.Mode().IsRegular() {
+			return path, nil
+		}
+	}
+	return "", errors.New("Podman is missing. Run setup to install it for Gocker")
 }
 
 func platformCommand(cmd *exec.Cmd) {
@@ -57,12 +64,37 @@ func prerequisites(ctx context.Context) error {
 	if _, err = os.Stat(p); err != nil {
 		return errors.New("WSL is missing. Install WSL2 and restart Windows")
 	}
-	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	check, cancel := context.WithTimeout(ctx, 12*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, p, "--status")
+	cmd := exec.CommandContext(check, p, "--status")
+
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("WSL status check failed (%v). Enable WSL2 and Virtual Machine Platform, restart, then run wsl --update", err)
+		if check.Err() != nil {
+			return fmt.Errorf("WSL status check: %w. Retry setup or run wsl --update", check.Err())
+		}
+		return fmt.Errorf("WSL is unavailable (%w). Choose Set up Gocker to enable it", err)
 	}
 	return nil
+}
+
+func prepareRuntime(ctx context.Context, out io.Writer) error {
+	if err := prerequisites(ctx); err != nil {
+		var status *exec.ExitError
+		if !errors.As(err, &status) || ctx.Err() != nil {
+			return err
+		}
+		dir, err := windows.GetSystemDirectory()
+		if err != nil {
+			return err
+		}
+		p := filepath.Join(dir, "wsl.exe")
+		fmt.Fprintln(out, "Requesting Windows approval to enable WSL without a default distribution…")
+		ptr := windows.StringToUTF16Ptr
+		if err = windows.ShellExecute(0, ptr("runas"), ptr(p), ptr("--install --no-distribution"), ptr(dir), windows.SW_SHOWNORMAL); err != nil {
+			return fmt.Errorf("Windows could not start WSL installation: %w", err)
+		}
+		return errors.New("finish the Windows WSL installation, restart if prompted, then run setup again")
+	}
+	return installClient(ctx, out)
 }

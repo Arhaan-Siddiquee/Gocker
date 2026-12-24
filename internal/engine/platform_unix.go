@@ -5,13 +5,15 @@ package engine
 import (
 	"context"
 	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"runtime"
 )
 
-func platformCommand(cmd *exec.Cmd)       {}
-func prerequisites(context.Context) error { return nil }
+func platformCommand(cmd *exec.Cmd)                   {}
+func prerequisites(context.Context) error             { return nil }
+func prepareRuntime(context.Context, io.Writer) error { return nil }
 
 func installedPodman() (string, error) {
 	if runtime.GOOS == "darwin" {

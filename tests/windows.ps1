@@ -14,7 +14,7 @@ try {
   if ($Runtime) { New-Item "$dir\runtime.flag" -ItemType File | Out-Null }
   $cred = [pscredential]::new("$env:COMPUTERNAME\$name",$secret)
   $proc = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList "-NoProfile -NonInteractive -File $dir\windows-user.ps1" -WorkingDirectory $dir -Credential $cred -LoadUserProfile -PassThru -RedirectStandardOutput "$dir\stdout" -RedirectStandardError "$dir\stderr"
-  $finished = $proc.WaitForExit(300000)
+  $finished = $proc.WaitForExit(540000)
   if (!$finished) {
     Get-Content "$dir\stdout","$dir\stderr" -Tail 40
     Get-Process -Name podman,wsl,gocker -ErrorAction SilentlyContinue | Select-Object ProcessName,CPU

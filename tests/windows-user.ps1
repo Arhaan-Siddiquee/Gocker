@@ -14,7 +14,7 @@ $root = $PSScriptRoot
 Set-Location $root
 $env:PATH = "$env:ProgramFiles\RedHat\Podman;$env:ProgramFiles\Podman;$env:PATH"
 $env:CONTAINERS_MACHINE_PROVIDER = 'wsl'
-if (Test-Path "$root\runtime.flag") { & "$root\windows-runtime.ps1"; exit 0 }
+
 $setup = Start-Process "$root\setup.exe" -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=$env:LOCALAPPDATA\Programs\Gocker /LOG=$root\install.log" -Wait -PassThru
 if ($setup.ExitCode) { Get-Content "$root\install.log" -Tail 12; throw "Installer failed: $($setup.ExitCode)" }
 Set-Location "$env:LOCALAPPDATA\Programs\Gocker"
@@ -22,6 +22,7 @@ fc.exe /b .\gocker-desktop.exe "$root\gocker-desktop.exe"
 if ($LASTEXITCODE) { throw "Unexpected installed binary" }
 & .\gocker.exe version
 if ($LASTEXITCODE) { throw 'CLI did not launch' }
+if (Test-Path "$root\runtime.flag") { & "$root\windows-runtime.ps1"; exit 0 }
 $app = Start-Process .\gocker-desktop.exe -PassThru
 try {
   for ($i=0; $i -lt 40; $i++) {

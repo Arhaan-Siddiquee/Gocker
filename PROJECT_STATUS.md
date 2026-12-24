@@ -11,3 +11,4 @@
 - [Private registry CI](https://github.com/Arhaan-Siddiquee/Gocker/actions/runs/51412361795) rejected anonymous push and passed keychain sign-in, authenticated push and pull, and logout against a disposable TLS registry.
 - macOS downloads are withheld. The Intel link fix awaits a hosted runner, and Apple silicon has not completed a native build. Mac VM integration and notarization remain unverified. The Windows preview is unsigned.
 - Landing page compares Ubuntu x64 package downloads, VM requirements and published port defaults with Docker Desktop 4.103.0. No RAM or speed benchmark claimed.
+- Windows alpha.3 in validation. Setup requests WSL through Windows and fetches a checksum-pinned private Podman client when missing.
