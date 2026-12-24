@@ -27,6 +27,7 @@ jobs:
           $version = (Get-Content packaging/windows-version).Trim()
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DGockerVersion=$version" packaging/windows.iss
       - name: Standard user smoke test
+        id: smoke
         run: ./tests/windows.ps1
       - uses: actions/upload-artifact@v4
         with:
@@ -40,6 +41,7 @@ jobs:
           Get-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform | Select-Object State
           Get-CimInstance Win32_Processor | Format-List VirtualizationFirmwareEnabled, SecondLevelAddressTranslationExtensions
       - name: Install verified Podman client and exercise WSL2
+        if: always() && steps.smoke.outcome != 'skipped'
         run: |
           Invoke-WebRequest 'https://github.com/podman-container-tools/podman/releases/download/v6.2.1/podman-installer-windows-amd64.msi' -OutFile podman.msi
           if ((Get-FileHash podman.msi).Hash -ne 'f53a29fccb6ff1ae999c293c20f340bdc13f7dfb1e6359fe7e67e7d2da5fa23c') { throw 'Podman digest mismatch' }

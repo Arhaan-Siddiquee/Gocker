@@ -1,19 +1,21 @@
 $ErrorActionPreference = 'Stop'
 if ([Security.Principal.WindowsIdentity]::GetCurrent().Owner.Value -eq 'S-1-5-32-544') { throw 'Expected a standard user' }
-$env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$env:USERPROFILE = Get-ItemPropertyValue "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid" ProfileImagePath
 $env:USERNAME = [Environment]::UserName
 $env:HOME = $env:USERPROFILE
-$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
-$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
-$env:TEMP = $env:TMP = Join-Path $env:LOCALAPPDATA 'Temp'
-New-Item -ItemType Directory -Force $env:TEMP | Out-Null
+$env:APPDATA = "$env:USERPROFILE\AppData\Roaming"
+$env:LOCALAPPDATA = "$env:USERPROFILE\AppData\Local"
+$env:TEMP = "$env:LOCALAPPDATA\Temp"
+$env:TMP = $env:TEMP
+New-Item -ItemType Directory -Force -Path $env:TEMP,$env:APPDATA | Out-Null
 $root = $PSScriptRoot
 Set-Location $root
 $env:PATH = "$env:ProgramFiles\RedHat\Podman;$env:ProgramFiles\Podman;$env:PATH"
 $env:CONTAINERS_MACHINE_PROVIDER = 'wsl'
 if (Test-Path "$root\runtime.flag") { & "$root\windows-runtime.ps1"; exit 0 }
-$setup = Start-Process "$root\setup.exe" -ArgumentList '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES' -Wait -PassThru
-if ($setup.ExitCode) { throw "Installer failed: $($setup.ExitCode)" }
+$setup = Start-Process "$root\setup.exe" -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=$env:LOCALAPPDATA\Programs\Gocker /LOG=$root\install.log" -Wait -PassThru
+if ($setup.ExitCode) { Get-Content "$root\install.log" -Tail 12; throw "Installer failed: $($setup.ExitCode)" }
 Set-Location "$env:LOCALAPPDATA\Programs\Gocker"
 if ((Get-FileHash .\gocker-desktop.exe).Hash -ne (Get-FileHash "$root\gocker-desktop.exe").Hash) { throw "Unexpected installed binary" }
 & .\gocker.exe version
@@ -26,7 +28,7 @@ try {
     if ($app.HasExited) { throw "App exited $($app.ExitCode)" }
     if ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -like '*Gocker*') { break }
   }
-  if ($app.MainWindowHandle -eq 0) { throw 'No native window opened' }
+  if ($app.MainWindowHandle -eq 0 -or $app.MainWindowTitle -ne 'Gocker Desktop') { throw 'No native window opened' }
   Write-Output "Standard user opened $($app.MainWindowTitle)"
   Start-Sleep 4
   if ($app.HasExited) { throw 'Window closed prematurely' }
