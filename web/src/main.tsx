@@ -958,7 +958,10 @@ function App() {
             value={term}
             onChange={(e) => find(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && choices[0]) jump(choices[0])
+              if (e.key === 'Enter' && choices[0]) {
+                e.preventDefault()
+                jump(choices[0])
+              }
             }}
           />
           {choices.map((p) => {
