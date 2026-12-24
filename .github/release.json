@@ -1,8 +1,11 @@
 {
-  "run": 51523471520,
-  "source": "ff62497aaddee69303e557d7d357221a1196342c",
+  "run": 51556813706,
+  "linuxRun": 51556813557,
+  "source": "8bbaf6e094e7cefd917363347a5d9a885aa783bb",
   "platforms": [
-    "windows-2025"
+    "windows-2025",
+    "ubuntu-24.04",
+    "ubuntu-24.04-arm"
   ],
-  "notes": "Windows x64 preview. Install Gocker Desktop as a standard user and select **Set up Gocker**, or run `gocker setup` in the standalone CLI. Setup reuses Podman or downloads a private SHA-256 verified client from the official Podman 6.2.1 release. It then creates or reuses the rootless Linux machine. First setup needs internet access, hardware virtualization and WSL2. Desktop requires WebView2.\n\nIf WSL is unavailable, approve the Windows request, let installation finish and restart if prompted. Select setup again afterward. This path requires a working Windows WSL installer and was not tested on a PC with WSL disabled.\n\nVerified on Windows Server 2025 with WSL available and no preinstalled Podman. The installer, ZIP and CLI are unsigned. [Setup guide](https://gocker-desktop.vercel.app/docs#windows) · [Ubuntu downloads](https://github.com/Arhaan-Siddiquee/Gocker/releases/tag/v0.1.0-alpha.1).\n"
+  "notes": "The workspace now fills the app window. Windows gets integrated window controls and an acrylic backdrop on supported systems. A new G mark, animated setup screen, Ctrl+K page search and collapsible engine inspector are included on Windows and Ubuntu. Motion follows your system preference.\n\nWindows x64 users can run the unsigned per-user installer or extract the ZIP. Select Set up Gocker to reuse or download Podman. Windows may request approval to enable WSL and a restart. WebView2 and hardware virtualization are required. WSL setup from a disabled state and the appearance on Windows 11 hardware remain unverified.\n\nUbuntu 24.04 x64 and ARM64 desktop packages include the CLI and declare rootless Podman as a dependency. Standalone CLI binaries are available for all three targets.\n\n[Installation guide](https://gocker-desktop.vercel.app/docs) · [Ubuntu packages](https://github.com/Arhaan-Siddiquee/Gocker/actions/runs/51556813557) · [Desktop workflow](https://github.com/Arhaan-Siddiquee/Gocker/actions/runs/51556813530)\n"
 }

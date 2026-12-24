@@ -39,7 +39,7 @@ jobs:
           case "$workflow" in
             .github/workflows/packages.yml) version=packaging/version ;;
             .github/workflows/windows.yml)
-              jq -e '.platforms == ["windows-2025"]' .github/release.json
+              jq -e '.platforms[0]=="windows-2025" and (.platforms[1:] - ["ubuntu-24.04","ubuntu-24.04-arm"] == [])' .github/release.json
               version=packaging/windows-version ;;
             *) exit 1 ;;
           esac
@@ -60,13 +60,22 @@ jobs:
             esac
             job="package ($os)"
             files=("gocker-$target$exe" "gocker-desktop-$target.$ext")
-            if [[ "$version" == packaging/windows-version ]]; then
+            artifact_run="$run"
+            job_file=jobs.json
+            if [[ "$version" == packaging/windows-version && "$os" == ubuntu-* ]]; then
+              artifact_run=$(jq -er .linuxRun .github/release.json)
+              [[ "$artifact_run" =~ ^[0-9]+$ && "$tag" == "v$(git show "$source:packaging/version")" ]]
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$artifact_run" | jq -e --arg sha "$source" \
+                '.head_sha==$sha and .head_branch=="main" and .event=="push" and .path==".github/workflows/packages.yml"'
+              job_file=linux-jobs.json
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$artifact_run/jobs" >"$job_file"
+            elif [[ "$version" == packaging/windows-version ]]; then
               jq -e '.jobs|any(.name=="wsl" and .conclusion=="success")' jobs.json
               job=native
               files+=("gocker-desktop-windows-amd64-setup.exe")
             fi
-            jq -e --arg name "$job" '.jobs|any(.name==$name and .conclusion=="success")' jobs.json
-            gh run download "$run" --name "package-$os" --dir "files/$os"
+            jq -e --arg name "$job" '.jobs|any(.name==$name and .conclusion=="success")' "$job_file"
+            gh run download "$artifact_run" --name "package-$os" --dir "files/$os"
             for file in "${files[@]}"; do
               test -s "files/$os/$file"
               test ! -L "files/$os/$file"
