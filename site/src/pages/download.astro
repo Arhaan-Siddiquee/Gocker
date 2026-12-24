@@ -1,5 +1,6 @@
 ---
 import verified from '../release.json'
+import windowsReleases from '../windows-release.json'
 import Layout from '../Layout.astro'
 import { ArrowUpRight, ArrowDownToLine, Monitor, SquareTerminal } from '@lucide/astro'
 const repo = 'https://github.com/Arhaan-Siddiquee/Gocker'
@@ -10,14 +11,19 @@ const releases = (
     .then((r) => (r.ok ? r.json() : []))
     .catch(() => [])
 ).filter((r: any) => !r.draft)
-if (!releases.length || releases[0].published_at < verified.published_at) releases.unshift(verified)
-const files = releases[0]?.assets ?? []
-const checksum = files.find((a: { name: string }) => a.name === 'SHA256SUMS')
-const coverage = (key: string) => {
+for (const known of [verified, ...windowsReleases]) {
+  if (!releases.some((r: any) => r.tag_name === known.tag_name)) releases.push(known)
+}
+releases.sort((a: any, b: any) => b.published_at.localeCompare(a.published_at))
+const files = releases.flatMap((r: any) => r.assets.map((a: any) => ({ ...a, version: r.tag_name })))
+const checksums = files.filter((a: any) => a.name === 'SHA256SUMS')
+const coverage = (key: string, version: string) => {
+  if (key.startsWith('windows') && version === 'v0.1.0-alpha.1')
+    return 'Experimental portable build · unverified'
   if (key.startsWith('linux'))
     return 'Preview · package installation and rootless container tests passed'
   if (key.startsWith('windows'))
-    return 'Experimental · unsigned, standard-user launch and WSL2 unverified'
+    return 'Unsigned preview · installation, desktop launch and WSL2 container tests passed on Windows Server 2025.'
   return 'Experimental · ad hoc signature, no notarization or VM verification'
 }
 const platforms = [
@@ -47,13 +53,13 @@ const platforms = [
         GitHub Releases <ArrowUpRight />
       </a>
     </div>
-    {checksum && (
+    {checksums.map((checksum: any) => (
       <div class="checksum">
         <a href={checksum.browser_download_url}>
-          Download SHA256SUMS <ArrowDownToLine />
+          {checksum.version} · SHA256SUMS <ArrowDownToLine />
         </a>
       </div>
-    )}
+    ))}
     {[
       [Monitor, 'Desktop', 'desktop'],
       [SquareTerminal, 'Standalone CLI', 'cli'],
@@ -64,31 +70,47 @@ const platforms = [
           {title}
         </h2>
         {platforms.map(([key, platform]) => {
-          const asset = files.find(
-            (a: any) =>
-              a.name ===
-              'gocker-' +
-                (id === 'desktop' ? 'desktop-' : '') +
-                key +
-                (id === 'desktop'
-                  ? key.startsWith('linux')
-                    ? '.deb'
-                    : '.zip'
-                  : key.startsWith('windows')
-                    ? '.exe'
-                    : ''),
-          )
+          const desktop = id === 'desktop'
+          const winDesktop = desktop && key.startsWith('windows')
+          const stem = desktop ? 'gocker-desktop-' : 'gocker-'
+          const ext = desktop
+            ? key.startsWith('linux')
+              ? '.deb'
+              : winDesktop
+                ? '-setup.exe'
+                : '.zip'
+            : key.startsWith('windows')
+              ? '.exe'
+              : ''
+          const asset = files.find((a: any) => a.name === stem + key + ext)
+          const portable = winDesktop && files.find((a: any) => a.name === stem + key + '.zip')
           return (
             <div class="download">
               <div>
                 <b>{platform}</b>
-                {asset && <small>{coverage(key)}</small>}
+                {asset && (
+                  <small>
+                    {asset.version} · {coverage(key, asset.version)}
+                  </small>
+                )}
+                {winDesktop && (
+                  <a class="more" href="/docs#windows">
+                    Windows setup guide
+                  </a>
+                )}
               </div>
               {asset ? (
-                <a class="secondary" href={asset.browser_download_url}>
-                  <ArrowDownToLine />
-                  {asset.name}
-                </a>
+                <div class="download-links">
+                  <a class="secondary" href={asset.browser_download_url}>
+                    <ArrowDownToLine />
+                    {winDesktop ? 'Windows installer (.exe)' : asset.name}
+                  </a>
+                  {portable && (
+                    <a href={portable.browser_download_url} class="secondary">
+                      Portable ZIP
+                    </a>
+                  )}
+                </div>
               ) : (
                 <span>Not published</span>
               )}
@@ -124,3 +146,20 @@ const platforms = [
     </section>
   </div>
 </Layout>
+
+<style>
+  .download-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .download .more {
+    margin: 8px 0 0;
+  }
+  @media (max-width: 820px) {
+    .download-links {
+      justify-content: flex-start;
+    }
+  }
+</style>

@@ -54,13 +54,46 @@ const nav = [
           from the Applications menu as your regular user. An active graphical session, cgroups v2 and
           subordinate user and group IDs are required.
         </p>
-        <h3>Windows · preview prerequisites</h3>
+        <h3 id="windows">Windows 11 · x64</h3>
         <p>
-          Enable <a href="https://learn.microsoft.com/windows/wsl/install">WSL2</a>, restart if prompted,
-          then install <a href="https://podman.io/docs/installation">Podman</a> and the Microsoft
-          WebView2 runtime. Check the digest in PowerShell using{' '}
-          <code>Get-FileHash .\gocker-desktop-windows-amd64.zip</code>. Extract both executables into the
-          same directory. Launch gocker-desktop.exe as a standard user.
+          Enable hardware virtualization. In PowerShell run <code>wsl --status</code>. If WSL is missing,
+          follow{' '}
+          <a href="https://learn.microsoft.com/windows/wsl/install">
+            Microsoft’s WSL2 installation guide
+          </a>
+          . The command <code>wsl --install --no-distribution</code> requires an administrator. Restart
+          if prompted.
+        </p>
+        <p>
+          Install <a href="https://podman.io/docs/installation">Podman for Windows</a> with the WSL
+          provider, and make sure the{' '}
+          <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 runtime</a>
+          is installed. Gocker manages its own rootless Podman machine, so you do not need to create a
+          default one.
+        </p>
+        <p>
+          Download the Windows installer and the checksum file for the same version. Compare the hash
+          below. The preview is unsigned. If your organization blocks unsigned applications, keep that
+          protection enabled.
+        </p>
+        <pre>{'Get-FileHash .\\gocker-desktop-windows-amd64-setup.exe -Algorithm SHA256'}</pre>
+        <p>
+          Run the installer as your regular user, then open Gocker Desktop from Start. The portable
+          alternative requires extracting both executables into the same folder. Open Settings and choose
+          <strong>Set up and start WSL2</strong>. The first launch downloads the machine image. Later
+          launches reuse the existing machine. Use Stop VM in Settings when finished.
+        </p>
+        <p>
+          For the same workflow in the terminal, launch Gocker CLI from Start and enter
+          <code>setup</code> followed by <code>doctor</code>. For PowerShell, run the installed
+          executable directly.
+        </p>
+        <pre>{'& "$env:LOCALAPPDATA\\Programs\\Gocker\\gocker.exe" setup\n& "$env:LOCALAPPDATA\\Programs\\Gocker\\gocker.exe" doctor'}</pre>
+        <p>
+          If setup fails, run <code>wsl --update</code> and check <code>wsl --list --verbose</code>.
+          Confirm that the Podman distribution for gocker uses version 2. Stop any conflicting Podman
+          machines before retrying. Avoid unregistering an existing distribution, which would erase its
+          data.
         </p>
         <h3>macOS · preview prerequisites</h3>
         <p>
@@ -70,8 +103,8 @@ const nav = [
           use a verified alternative.
         </p>
         <p>
-          On Windows or macOS, choose Initialize VM once in Settings, then Start VM. This downloads a
-          Linux system and creates the rootless connection named gocker. The CLI equivalents are{' '}
+          On macOS alpha.1, choose Initialize VM once in Settings, then Start VM. This downloads a Linux
+          system and creates the rootless connection named gocker. The CLI equivalents are{' '}
           <code>gocker init</code> and <code>gocker start-vm</code>. Check <code>gocker doctor</code>{' '}
           before pulling an image.
         </p>
@@ -214,9 +247,9 @@ gocker remove-volume demo-data`}</pre>
         <h2>Uninstall</h2>
         <p>
           Forget registry credentials in Settings. Back up volumes and remove only containers you own.
-          Quit Desktop. On Ubuntu run <code>sudo apt remove gocker-desktop</code>. On Windows remove the
-          extracted folder. On macOS move the app to Trash. Delete a separately installed CLI from your
-          PATH.
+          Quit Desktop. On Ubuntu run <code>sudo apt remove gocker-desktop</code>. On Windows uninstall
+          Gocker Desktop from Installed apps or remove the extracted portable folder. On macOS move the
+          app to Trash. Delete a separately installed CLI from your PATH.
         </p>
         <p>
           On Windows and macOS use <code>gocker stop-vm</code> before removing the app. Removing a Podman
