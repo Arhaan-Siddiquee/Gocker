@@ -1,10 +1,8 @@
 {
-  "run": 51410785131,
-  "source": "3945750cd1e41b26485db543cf184f9472995cd5",
+  "run": 51516327567,
+  "source": "db31b483fd897b3897174a0a772983791b4abb0b",
   "platforms": [
-    "ubuntu-24.04",
-    "ubuntu-24.04-arm",
     "windows-2025"
   ],
-  "notes": "This alpha release includes Gocker Desktop and the standalone CLI. Both use local rootless Podman. Download the Desktop package for both tools or choose the standalone CLI for terminal use.\n\n- Ubuntu 24.04 x64 and ARM64 passed DEB installation, live Podman tests, desktop launch and resource discovery. The x64 GUI workflow also exercised image pull, network and volume creation, container launch, metrics, logs, interactive terminal, image build and CLI interoperability.\n- Windows x64 is an unsigned experimental portable archive. Keep both executables together. CI checked compilation, CLI startup and refusal to run the GUI elevated. Standard-user launch and WSL2 container operations remain unverified.\n\n[Installation and verification](https://gocker-desktop.vercel.app/docs#install) \u00b7 [Project status](https://github.com/Arhaan-Siddiquee/Gocker/blob/main/PROJECT_STATUS.md)\n"
+  "notes": "Windows x64 preview for Linux containers. Download gocker-desktop-windows-amd64-setup.exe for a per-user installation including the CLI, or extract both files from the portable ZIP. The standalone CLI is also available. These builds are unsigned.\n\nEnable WSL2 and install Podman for Windows with the WSL provider and the WebView2 runtime. Open Desktop as a standard user and select Settings → Set up and start WSL2, or enter setup in Gocker CLI. [Windows guide](https://gocker-desktop.vercel.app/docs#windows).\n\nVerified on Windows Server 2025 under standard accounts. Installation, desktop launch, CLI and uninstall passed. With Podman 6.2.1, setup connected twice to a rootless WSL2 machine. BusyBox image pull, network, volume, HTTP on localhost, stats, inspection, cleanup and VM shutdown passed. Windows 11 hardware testing remains open.\n\n[Ubuntu downloads remain on alpha.1](https://github.com/Arhaan-Siddiquee/Gocker/releases/tag/v0.1.0-alpha.1).\n"
 }

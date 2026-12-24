@@ -34,10 +34,17 @@ jobs:
           [[ "$run" =~ ^[0-9]+$ && "$source" =~ ^[a-f0-9]{40}$ ]]
           git merge-base --is-ancestor "$source" HEAD
           git diff --exit-code "$source" HEAD -- '*.go' ':!*_test.go' go.mod go.sum shared/ web/ packaging/ wails.json
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$source" \
-            '.head_sha==$sha and .head_branch=="main" and .event=="push" and .path==".github/workflows/packages.yml"'
+          workflow=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -er --arg sha "$source" \
+            'select(.head_sha==$sha and .head_branch=="main" and .event=="push")|.path')
+          case "$workflow" in
+            .github/workflows/packages.yml) version=packaging/version ;;
+            .github/workflows/windows.yml)
+              jq -e '.platforms == ["windows-2025"]' .github/release.json
+              version=packaging/windows-version ;;
+            *) exit 1 ;;
+          esac
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" >jobs.json
-          tag=v$(git show "$source:packaging/version")
+          tag=v$(git show "$source:$version")
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]
           echo "TAG=$tag" >>"$GITHUB_ENV"
           echo "SOURCE=$source" >>"$GITHUB_ENV"
@@ -51,9 +58,15 @@ jobs:
               macos-15-intel) target=darwin-amd64; ext=zip; exe='' ;;
               *) exit 1 ;;
             esac
-            jq -e --arg name "package ($os)" '.jobs|any(.name==$name and .conclusion=="success")' jobs.json
+            job="package ($os)"
+            files=("gocker-$target$exe" "gocker-desktop-$target.$ext")
+            if [[ "$version" == packaging/windows-version ]]; then
+              job=native
+              files+=("gocker-desktop-windows-amd64-setup.exe")
+            fi
+            jq -e --arg name "$job" '.jobs|any(.name==$name and .conclusion=="success")' jobs.json
             gh run download "$run" --name "package-$os" --dir "files/$os"
-            for file in "gocker-$target$exe" "gocker-desktop-$target.$ext"; do
+            for file in "${files[@]}"; do
               test -s "files/$os/$file"
               test ! -L "files/$os/$file"
               cp "files/$os/$file" release/
