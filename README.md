@@ -8,7 +8,9 @@ A native Wails workspace and standalone CLI for rootless Podman. Both use the sa
 
 ## Run a workload
 
-Install the matching preview package or put the CLI on PATH with Podman 4.9+ installed. On Windows alpha.2 use the [Windows setup guide](https://gocker-desktop.vercel.app/docs#windows) and run `gocker setup`. On macOS run `gocker init` once and `gocker start-vm`. Linux uses the current user's rootless runtime.
+On Windows x64, [install Gocker](https://gocker-desktop.vercel.app/download) and choose **Set up Gocker** or run `gocker setup` with the CLI on PATH. Alpha.3 reuses Podman or downloads a SHA-256 verified private copy. Windows may request approval to enable WSL and a restart. [Windows setup guide](https://gocker-desktop.vercel.app/docs#windows).
+
+On Linux and macOS install the matching preview package or put the CLI on PATH with Podman 4.9+ installed. On macOS run `gocker init` once and `gocker start-vm`. Linux uses the current user's rootless runtime.
 
 ```sh
 gocker doctor

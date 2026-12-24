@@ -16,14 +16,21 @@ for (const known of [verified, ...windowsReleases]) {
 }
 releases.sort((a: any, b: any) => b.published_at.localeCompare(a.published_at))
 const files = releases.flatMap((r: any) => r.assets.map((a: any) => ({ ...a, version: r.tag_name })))
-const checksums = files.filter((a: any) => a.name === 'SHA256SUMS')
+const displayedVersions = new Set(
+  files
+    .filter(
+      (a: any, i: number) =>
+        a.name.startsWith('gocker-') && files.findIndex((b: any) => b.name === a.name) === i,
+    )
+    .map((a: any) => a.version),
+)
+const checksums = files.filter((a: any) => a.name === 'SHA256SUMS' && displayedVersions.has(a.version))
 const coverage = (key: string, version: string) => {
   if (key.startsWith('windows') && version === 'v0.1.0-alpha.1')
     return 'Experimental portable build · unverified'
   if (key.startsWith('linux'))
     return 'Preview · package installation and rootless container tests passed'
-  if (key.startsWith('windows'))
-    return 'Unsigned preview · installation, desktop launch and WSL2 container tests passed on Windows Server 2025.'
+  if (key.startsWith('windows')) return 'Unsigned preview · Windows Server 2025 tested.'
   return 'Experimental · ad hoc signature, no notarization or VM verification'
 }
 const platforms = [
@@ -95,7 +102,7 @@ const platforms = [
                 )}
                 {winDesktop && (
                   <a class="more" href="/docs#windows">
-                    Windows setup guide
+                    Set up WSL2 and Podman from Gocker
                   </a>
                 )}
               </div>
@@ -123,8 +130,8 @@ const platforms = [
       <h2>Installation and verification</h2>
       <p>
         These are preview builds. Read the release notes for platform test coverage. Verify the SHA-256
-        digest before installing. Windows and macOS builds require a separate Podman installation and
-        virtualization support.
+        digest before installing. Windows alpha.3 handles Podman setup. On macOS install Podman
+        separately. Both need virtualization support.
       </p>
       <a href="/docs#install" class="more">
         View setup instructions <ArrowUpRight />
