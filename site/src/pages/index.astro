@@ -1,226 +1,309 @@
 ---
 import Layout from '../Layout.astro'
 import {
-  Box,
-  Network,
-  Layers,
-  Hammer,
-  Database,
-  SquareTerminal,
   ArrowDownToLine,
-  ChevronRight,
+  ArrowRight,
   ArrowUpRight,
+  Box,
+  Database,
+  Network,
+  Play,
+  Square,
+  Copy,
+  Check,
   Plus,
+  Layers,
+  Terminal,
+  RotateCcw,
+  ChevronRight,
+  MousePointer2,
 } from '@lucide/astro'
-import { existsSync } from 'node:fs'
-const capture = existsSync('public/overview.webp')
-const features = [
-  [
-    Box,
-    'Container controls',
-    'Start a service, follow its logs and check CPU and memory use while it runs.',
-  ],
-  [
-    Network,
-    'Live topology',
-    'Trace each container to its network. Inspect assigned IPs and local port mappings.',
-  ],
-  [
-    Layers,
-    'OCI images',
-    'Pull public images, sign in to a registry, inspect layers and push a new tag.',
-  ],
-  [
-    Database,
-    'Persistent storage',
-    'Attach named volumes or share a directory with a read-only bind mount.',
-  ],
-  [Hammer, 'Local builds', 'Pick a project and Dockerfile, pass build arguments and follow the output.'],
-  [
-    SquareTerminal,
-    'Interactive shells',
-    'Open a shell in a running container or work in a dedicated Gocker CLI tab.',
-  ],
-]
+import engine from '../../../shared/engine.svg?raw'
+import '../home.css'
+import release from '../release.json'
 const examples = [
-  ['Pull', 'gocker pull docker.io/library/alpine:3.21'],
-  ['Run', 'gocker run --name demo docker.io/library/alpine:3.21 sleep 3600'],
-  ['Inspect', 'gocker inspect demo'],
-  ['Shell', 'gocker exec demo'],
-  ['Clean up', 'gocker stop demo\ngocker rm demo'],
+  {
+    name: 'Web server',
+    image: 'busybox:1.37',
+    host: '8080',
+    command:
+      'gocker run --name web --port 8080:8080 docker.io/library/busybox:1.37 sh -c "echo ready > /tmp/index.html && exec httpd -f -p 8080 -h /tmp"',
+    output: 'HTTP 200 · 127.0.0.1:8080',
+    id: 'web',
+  },
+  {
+    name: 'Worker',
+    image: 'alpine:3.21',
+    host: '',
+    command: 'gocker run --name worker docker.io/library/alpine:3.21 sh -c "echo ready && sleep 3600"',
+    output: 'ready',
+    id: 'worker',
+  },
+  {
+    name: 'Cache',
+    image: 'redis:7-alpine',
+    host: '6379',
+    command: 'gocker run --name cache --port 6379:6379 docker.io/library/redis:7-alpine',
+    output: 'Ready to accept connections',
+    id: 'cache',
+  },
 ]
 ---
 
-<Layout title="Local containers, one workspace">
-  <section class="hero ambient">
-    <div class="intro wrap">
-      <div class="eyebrow pill">
-        <span></span>Gocker Desktop &nbsp; / &nbsp; Developer preview
-      </div>
-      <h1>
-        Local containers.
-        <br />
-        <em>One workspace.</em>
-      </h1>
-      <p>
-        Build images, trace networks and open a shell. Move between a native desktop and the CLI without
-        losing your running containers.
-      </p>
-      <div class="buttons">
-        <a class="cta" href="/download#desktop">
-          <ArrowDownToLine />
-          Download Gocker Desktop
-        </a>
-        <a class="secondary" href="/download#cli">
-          <SquareTerminal />
-          Get the CLI <ChevronRight />
-        </a>
-      </div>
-      <a class="compare-link" href="#compare">Compare with Docker Desktop <ChevronRight /></a>
-    </div>
-    {capture && (
-      <figure class="product">
-        <img
-          fetchpriority="high"
-          src="/overview.webp"
-          width="1340"
-          height="860"
-          alt="Gocker Desktop running on Linux with two containers connected to a workspace network"
+<Layout title="Local container management for Windows and Linux">
+  <section class="stage">
+    <div class="stars"></div>
+    <svg class="waves" viewBox="0 0 1600 620" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="band">
+          <stop stop-color="#43dac5" stop-opacity=".55" />
+          <stop offset=".38" stop-color="#21649b" stop-opacity=".15" />
+          <stop offset=".68" stop-color="#41f5df" />
+          <stop offset="1" stop-color="#afa0ff" />
+        </linearGradient>
+      </defs>
+      {Array.from({ length: 44 }, (_, i) => (
+        <path
+          d={`M-5 ${420 + i * 4} C380 ${735 - i * 4} 510 ${590 - i * 5} 865 ${385 + i * 3} S1270 ${383 + i * 4} 1605 ${98 + i * 6}`}
         />
-      </figure>
-    )}
-  </section>
-  <section id="compare" class="wrap block" aria-labelledby="compare-title">
-    <div class="eyebrow">Ubuntu x64 / Side by side</div>
-    <h2 id="compare-title">Gocker vs. Docker Desktop</h2>
-    <div class="comparison glass">
-      <article>
-        <div class="eyebrow">Gocker download</div>
-        <strong>4.76 MB</strong>
-        <p>Docker Desktop’s package is <b>504.88 MB</b>. Gocker includes the CLI and installs Podman separately.</p>
-      </article>
-      <article>
-        <div class="eyebrow">Virtual machines required</div>
-        <strong>0 VMs</strong>
-        <p>Gocker runs containers directly on Linux with rootless Podman. Docker Desktop runs them in a VM.</p>
-      </article>
-      <article>
-        <div class="eyebrow">Published ports</div>
-        <strong>Localhost</strong>
-        <p>Gocker keeps ports on <b>127.0.0.1</b>. Docker publishes to all host addresses by default unless you specify one.</p>
-      </article>
-    </div>
-    <p class="evidence">
-      Ubuntu x64 .deb downloads for
-      <a href="https://github.com/Arhaan-Siddiquee/Gocker/releases/tag/v0.1.0-alpha.1">Gocker 0.1.0-alpha.1</a>
-      and <a href="https://docs.docker.com/desktop/release-notes/#41030">Docker Desktop 4.103.0</a>.
-      Sizes exclude separate dependencies. Installed size and memory use vary by setup.
-      <a href="https://docs.docker.com/desktop/setup/install/linux/">Linux VM requirements</a> ·
-      <a href="https://docs.docker.com/engine/network/port-publishing/#setting-the-default-bind-address-for-containers">Port defaults</a>
-    </p>
-  </section>
-  <section id="features" class="wrap block">
-    <div class="eyebrow">01 / Workspace</div>
-    <h2>See what’s running.</h2>
-    <div class="grid">
-      {features.map(([Icon, title, copy]) => (
-        <article>
-          <div class="square">
-            <Icon />
-          </div>
-          <h3>{title}</h3>
-          <p>{copy}</p>
-        </article>
       ))}
-    </div>
-  </section>
-  <section class="wrap block split">
-    <div>
-      <div class="eyebrow">02 / Command line</div>
-      <h2>Pick up in the terminal.</h2>
-      <p>
-        Run these commands in order. Open Desktop after the second step to see the same Alpine container.
-        Type <code>exit</code> to leave the shell before cleanup.
-      </p>
-      <a href="/docs#cli" class="more">
-        Explore the CLI <ChevronRight />
-      </a>
-    </div>
-    <div class="glass cli">
-      <div class="eyebrow">
-        <SquareTerminal /> Shell commands
-      </div>
-      {examples.map(([label, command]) => (
-        <div>
-          <small>{label}</small>
-          <code>{command}</code>
-          <button aria-label={'Copy ' + label + ' command'}>Copy</button>
+    </svg>
+    <div class="wrap opening">
+      <div class="headline">
+        <a href={release.html_url} class="edition">
+          <i></i> {release.tag_name} <span></span> Release notes <ChevronRight />
+        </a>
+        <h1>
+          Local containers.
+          <br />
+          <em>Full control.</em>
+        </h1>
+        <p>
+          A Docker Desktop alternative for Windows and Linux. Build images, run containers and explore
+          networks with rootless Podman.
+        </p>
+        <div class="calls">
+          <a class="cta" href="/download#desktop">
+            <ArrowDownToLine />
+            Download Gocker
+          </a>
+          <a class="secondary" href="#features">
+            <Play />
+            Try the demo
+          </a>
         </div>
-      ))}
+        <div class="os">
+          Windows x64 <span>·</span> Ubuntu x64 &amp; ARM64 <span>·</span> Preview
+        </div>
+      </div>
+      <div class="sculpture">
+        <div class="rings"></div>
+        <button id="stack" aria-label="Expand or collapse the container stack" aria-pressed="false">
+          <span set:html={engine} />
+        </button>
+        <div class="tag top">
+          <Box />
+          Container
+        </div>
+        <div class="tag mid">
+          <Network />
+          Network
+        </div>
+        <div class="tag bottom">
+          <Database />
+          Volume
+        </div>
+        <div class="gesture">
+          <MousePointer2 /> <span>Click to expand</span>
+        </div>
+      </div>
     </div>
   </section>
-  <section class="wrap block" id="architecture">
-    <div class="eyebrow">03 / Architecture</div>
-    <h2>Your machine runs the workload.</h2>
-    <div class="architecture glass">
+  <section id="features" class="wrap reveal lab">
+    <div class="pair">
       <div>
-        <strong>Desktop</strong>
-        <small>Wails + React</small>
+        <div class="eyebrow">01 &nbsp; / &nbsp; Interactive demo</div>
+        <h2>Take the controls.</h2>
       </div>
-      <b>+</b>
-      <div>
-        <strong>CLI</strong>
-        <small>Standalone binary</small>
+      <p>
+        Pick a service, run it and see the matching CLI command. This simulation runs in your browser.
+      </p>
+    </div>
+    <div class="bench glass">
+      <div class="benchbar">
+        <div>
+          <Layers /> Workspace <ChevronRight /> <b>Containers</b>
+        </div>
+        <button id="reset">
+          <RotateCcw />
+          Reset
+        </button>
       </div>
-      <ChevronRight />
-      <div>
-        <strong>Go engine</strong>
-        <small>Shared configuration</small>
+      <div class="sim">
+        <div class="services">
+          {examples.map((x, i) => (
+            <button
+              data-id={x.id}
+              data-command={`gocker pull docker.io/library/${x.image}\n${x.command}`}
+              data-output={x.output}
+              data-port={x.host}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              <Box />
+              <span>
+                {x.name}
+                <small>{x.image}</small>
+              </span>
+              <i></i>
+            </button>
+          ))}
+        </div>
+        <div class="display">
+          <div class="cluster">
+            <div>
+              <Network /> Local host
+            </div>
+            <span class="wire"></span>
+            <div class="instance">
+              <Box />
+              <b id="service">web</b>
+              <small id="state">Running</small>
+            </div>
+            <span class="wire"></span>
+            <div>
+              <Layers /> <span id="target">8080</span>
+            </div>
+          </div>
+          <button class="cta" id="toggle">
+            <Square />
+            <Play />
+            <span>Stop container</span>
+          </button>
+        </div>
       </div>
-      <ChevronRight />
-      <div>
-        <strong>Rootless Podman</strong>
-        <small>Local OCI runtime</small>
+      <div class="terminal">
+        <div>
+          <Terminal /> Run locally{' '}
+          <button id="copy" aria-label="Copy command">
+            <Copy />
+            <Check />
+            <span>Copy</span>
+          </button>
+        </div>
+        <code id="command">{examples[0].command}</code>
+        <output id="result" aria-live="polite"></output>
       </div>
     </div>
-    <p>
-      Linux runs containers directly. Windows and macOS use a local Linux machine. Gocker opens no public
-      management endpoint. The website serves downloads and guides.
+    <a class="more" href="/docs#first-container">
+      Run your first container locally <ArrowRight />
+    </a>
+  </section>
+  <section class="wrap tour reveal">
+    <div>
+      <div class="eyebrow">02 &nbsp; / &nbsp; Desktop tour</div>
+      <h2>Inside Gocker.</h2>
+      <button data-shot="overview" aria-pressed="true">
+        <Network />
+        Overview
+        <ChevronRight />
+      </button>
+      <button data-shot="containers" aria-pressed="false">
+        <Box />
+        Containers
+        <ChevronRight />
+      </button>
+      <p id="caption" aria-live="polite">
+        Follow the network map from a shared bridge to each running service. Check CPU, memory and
+        storage in the inspector.
+      </p>
+      <small>Captured on Ubuntu 24.04 · v0.1.0-alpha.4</small>
+    </div>
+    <a
+      href="/overview.webp"
+      id="capture"
+      target="_blank"
+      rel="noopener"
+      aria-label="Open full-size desktop screenshot"
+    >
+      <img
+        src="/overview.webp"
+        width="1340"
+        height="860"
+        loading="lazy"
+        alt="Gocker Desktop overview on Ubuntu"
+      />
+      <ArrowUpRight />
+    </a>
+  </section>
+  <section id="compare" class="wrap reveal contrast">
+    <div class="eyebrow">03 &nbsp; / &nbsp; Side by side</div>
+    <h2>Gocker vs. Docker Desktop</h2>
+    <div class="matrix">
+      <div>
+        <b>Ubuntu x64</b>
+        <strong>Gocker</strong>
+        <b>Docker Desktop</b>
+      </div>
+      <div>
+        <span>Package download</span>
+        <strong>
+          {(release.assets.find((a) => a.name === 'gocker-desktop-linux-amd64.deb')!.size / 1e6).toFixed(
+            2,
+          )}{' '}
+          MB
+        </strong>
+        <span>504.88 MB</span>
+      </div>
+      <div>
+        <span>Linux runtime</span>
+        <strong>Native Podman</strong>
+        <span>Virtual machine</span>
+      </div>
+      <div>
+        <span>Default port binding</span>
+        <strong>Localhost</strong>
+        <span>All interfaces</span>
+      </div>
+    </div>
+    <p class="fine">
+      Comparing the .deb files for <a href={release.html_url}>Gocker {release.tag_name}</a> and{' '}
+      <a href="https://docs.docker.com/desktop/release-notes/#41030">Docker Desktop 4.103.0</a>.
+      Downloads exclude separate dependencies. Gocker uses WSL2 on Windows.{' '}
+      <a href="https://docs.docker.com/desktop/setup/install/linux/">Linux VM requirements</a> ·{' '}
+      <a href="https://docs.docker.com/engine/network/port-publishing/#setting-the-default-bind-address-for-containers">
+        Port defaults
+      </a>
     </p>
   </section>
-  <section class="wrap block split">
+  <section class="wrap reveal questions">
     <div>
-      <div class="eyebrow">04 / Help</div>
+      <div class="eyebrow">04 &nbsp; / &nbsp; Setup</div>
       <h2>Before you start.</h2>
       <a class="more" href="/docs">
-        Read the setup guide <ArrowUpRight />
+        Read the guide <ArrowUpRight />
       </a>
     </div>
     <div>
       {[
         [
           'Do I need Docker Desktop?',
-          'No. Gocker uses rootless Podman. The Ubuntu package declares it as a dependency.',
+          'No. Gocker Desktop and the CLI share one local, rootless Podman runtime. You can build from a Dockerfile, pull images, inspect logs and open container shells. Use the Gocker CLI for the commands shown in the guide.',
         ],
         [
           'What do I install on Windows?',
-          'Download Gocker for Windows x64 and choose Set up Gocker. It reuses Podman or downloads a verified copy. If WSL2 needs enabling, Windows may request administrator approval and a restart.',
+          'Install Gocker and choose Set up Gocker. It reuses Podman or downloads a verified private client. Windows may ask for approval and a restart to enable WSL. Then run setup again. Desktop requires WebView2. The preview installer is unsigned.',
         ],
         [
           'Can I work offline?',
-          'Yes, after installing the runtime and pulling the images you need. Registry operations, new dependencies and update checks need connectivity.',
+          'Yes, once the engine is set up and the images you need are local. First setup, new downloads, registry operations and update checks require internet access.',
         ],
         [
-          'What happens when I close Desktop?',
-          'Detached containers remain in the runtime. Reopen Gocker or run gocker list to see them. Terminal sessions close with the app.',
+          'What happens when I close the app?',
+          'Detached containers keep running while the engine is active. Open Gocker again or run gocker list to see them. Interactive terminal sessions close with the app.',
         ],
         [
-          'Where are credentials stored?',
-          'Registry tokens use your operating system’s keychain. Gocker creates a temporary private authentication file during registry operations.',
-        ],
-        [
-          'Which platforms have been tested?',
-          'The downloads page lists published builds and their verification status. A preview build may be unsigned.',
+          'Which platforms can I download?',
+          'Windows x64 and Ubuntu 24.04 on x64 and ARM64. The desktop packages include the CLI. Standalone CLI downloads are also available. macOS builds are still in testing.',
         ],
       ].map(([q, a]) => (
         <details>
@@ -233,52 +316,15 @@ const examples = [
       ))}
     </div>
   </section>
+  <section class="endcap reveal">
+    <div class="wrap">
+      <h2>Run your first container.</h2>
+      <a class="cta" href="/download">
+        <ArrowDownToLine /> Download Gocker
+      </a>
+    </div>
+  </section>
 </Layout>
 <script>
-  document.querySelectorAll<HTMLButtonElement>('.cli button').forEach(
-    (b) =>
-      (b.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(b.previousElementSibling?.textContent ?? '')
-          b.textContent = 'Copied'
-        } catch {
-          b.textContent = 'Select text'
-        }
-        setTimeout(() => (b.textContent = 'Copy'), 1600)
-      }),
-  )
+  import '../playground'
 </script>
-
-<style>
-  .compare-link {
-    font-size: 13px;
-    margin-top: 18px;
-    color: #c5d5e6;
-  }
-  .compare-link :global(svg) { transform: rotate(90deg); width: 14px; }
-  .compare-link:hover { color: white; }
-  .comparison {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    background: radial-gradient(ellipse at bottom left, #18354e88, transparent 70%), #0f1319;
-    overflow: hidden;
-  }
-  .comparison article { padding: clamp(22px, 3vw, 36px); }
-  .comparison article + article { border-left: var(--line); }
-  .comparison strong {
-    display: block;
-    margin: 17px 0 13px;
-    font-size: clamp(30px, 3.4vw, 47px);
-    font-weight: 540;
-    letter-spacing: -.055em;
-    color: #e0efff;
-  }
-  .comparison b { font-weight: 530; color: #d5e0ec; }
-  .evidence { margin-top: 18px; color: var(--dim); font-size: 13px; }
-  .evidence a { display: inline; color: #c2d6ed; text-decoration: underline; text-underline-offset: 3px; }
-  @media (max-width: 820px) {
-    .comparison { grid-template-columns: 1fr; }
-    .comparison article + article { border-left: none; border-top: var(--line); }
-    .comparison strong { margin: 7px 0; }
-  }
-</style>

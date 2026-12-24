@@ -62,9 +62,10 @@ const nav = [
           Desktop.
         </p>
         <p>
-          Windows alpha.3 can set up Podman for you. If there is no installed client, Gocker downloads
-          the official Podman 6.2.1 Windows archive, verifies its SHA-256 checksum and saves a private
-          copy under <code>%LOCALAPPDATA%\Gocker\runtime</code>. Your system PATH stays unchanged.
+          Choose Set up Gocker to install Podman automatically. If there is no installed client, Gocker
+          downloads the official Podman 6.2.1 Windows archive, verifies its SHA-256 checksum and saves a
+          private copy under <code>%LOCALAPPDATA%\Gocker\runtime</code>. Your system PATH stays
+          unchanged.
         </p>
         <p>
           Download the Windows installer and the checksum file for the same version. Compare the hash
@@ -96,15 +97,17 @@ const nav = [
           2. Stop any conflicting Podman machines before retrying. Avoid unregistering an existing
           distribution, which would erase its data.
         </p>
-        <h3>macOS · preview prerequisites</h3>
+        <h3>macOS · source builds only</h3>
         <p>
-          Install Podman with its Linux machine provider. Verify the ZIP with <code>shasum -a 256</code>{' '}
-          and compare the result with SHA256SUMS. Move the extracted app into Applications. Preview
-          builds may lack Apple notarization. If the OS blocks a build, leave the protection enabled and
-          use a verified alternative.
+          There is no verified Mac download yet. For a local build, install Podman with its Linux machine
+          provider and follow the{' '}
+          <a href="https://github.com/Arhaan-Siddiquee/Gocker#build-from-source">
+            source build instructions
+          </a>
+          .
         </p>
         <p>
-          On macOS alpha.1, choose Initialize VM once in Settings, then Start VM. This downloads a Linux
+          On a local macOS source build, use Set up and start VM in Settings. This downloads a Linux
           system and creates the rootless connection named gocker. The CLI equivalents are{' '}
           <code>gocker init</code> and <code>gocker start-vm</code>. Check <code>gocker doctor</code>{' '}
           before pulling an image.
@@ -119,6 +122,12 @@ const nav = [
       </section>
       <section id="first-container">
         <h2>First container</h2>
+        <p>
+          In Desktop, press <kbd>Ctrl</kbd> + <kbd>K</kbd> outside the terminal, type a page name and
+          press Enter. Use the inspector button in the top bar to give the workspace more room. On
+          Windows, drag the toolbar to move the window and use the controls at the right to minimize,
+          maximize or close it.
+        </p>
         <p>
           Open Images → Pull image. Enter <code>docker.io/library/busybox:1.37</code>. Once the manifest
           has been written, open Networks and create lab. In Volumes create web-data.
@@ -264,3 +273,38 @@ gocker remove-volume demo-data`}</pre>
     </article>
   </div>
 </Layout>
+
+<script>
+  document.querySelectorAll('.guide pre').forEach((block) => {
+    const copy = document.createElement('button')
+    copy.textContent = 'Copy'
+    copy.className = 'copy-code'
+    copy.setAttribute('aria-label', 'Copy command block')
+    const holder = document.createElement('div')
+    holder.className = 'snippet'
+    block.before(holder)
+    holder.append(block, copy)
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(block.textContent || '')
+        copy.textContent = 'Copied'
+      } catch {
+        const range = document.createRange()
+        range.selectNodeContents(block)
+        getSelection()?.removeAllRanges()
+        getSelection()?.addRange(range)
+        copy.textContent = 'Selected'
+      }
+      window.setTimeout(() => (copy.textContent = 'Copy'), 1600)
+    }
+  })
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.guide aside a'))
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('.guide section'))
+  function highlight() {
+    const here =
+      sections.filter((s) => s.getBoundingClientRect().top < innerHeight * 0.4).pop() || sections[0]
+    links.forEach((a) => a.classList.toggle('current', a.hash === '#' + here.id))
+  }
+  document.addEventListener('scroll', highlight, { passive: true })
+  highlight()
+</script>

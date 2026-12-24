@@ -1,43 +1,56 @@
 {
-  "tag_name": "v0.1.0-alpha.1",
-  "published_at": "2026-12-23T18:52:07Z",
-  "html_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/tag/v0.1.0-alpha.1",
+  "tag_name": "v0.1.0-alpha.5",
+  "published_at": "2026-12-24T09:48:07Z",
+  "html_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/tag/v0.1.0-alpha.5",
   "prerelease": true,
   "assets": [
     {
       "name": "gocker-desktop-linux-amd64.deb",
-      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-desktop-linux-amd64.deb",
-      "digest": "sha256:2f0c743f92ee1c98641a0868fe7f7fdf98d6a539e91b002129effc2f005337a4"
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.5/gocker-desktop-linux-amd64.deb",
+      "digest": "sha256:45bb72e7c46969e006559f651921a327ec26159e1b6d9bb19c5a9ecadc67ee10",
+      "size": 4766390
     },
     {
       "name": "gocker-desktop-linux-arm64.deb",
-      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-desktop-linux-arm64.deb",
-      "digest": "sha256:98eccdac35db0c641f32005512f856a71e8f42882657661f3a9d7adcefc7e4d5"
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.5/gocker-desktop-linux-arm64.deb",
+      "digest": "sha256:2ca92e0a8c5eeb54dbe7b90cd21533e5d38e95304d32284dd177eacad084e7c5",
+      "size": 4294230
+    },
+    {
+      "name": "gocker-desktop-windows-amd64-setup.exe",
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.5/gocker-desktop-windows-amd64-setup.exe",
+      "digest": "sha256:72f801efec6408fa6c8e472523794566ebf65f60a76bc27497b8e07517a7d5b1",
+      "size": 7587442
     },
     {
       "name": "gocker-desktop-windows-amd64.zip",
-      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-desktop-windows-amd64.zip",
-      "digest": "sha256:b350eda47a0d1d26c1f92d107244f5bbccbeb2d828105cffa19afffc0ee5a53b"
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.5/gocker-desktop-windows-amd64.zip",
+      "digest": "sha256:c8efaa492a83dfb017e5096205959bf27d985ad396f3a0dab906f49c8eab6d7d",
+      "size": 7866004
     },
     {
       "name": "gocker-linux-amd64",
-      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-linux-amd64",
-      "digest": "sha256:18d8d8a5171142588728a28bcfc39eb7a89ab1edf082839f6f5cae19e7a0b202"
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.5/gocker-linux-amd64",
+      "digest": "sha256:6cc7cee151add9ba57f3af1303696210435fa29b847f9715f840522a035d5607",
+      "size": 3936548
     },
     {
       "name": "gocker-linux-arm64",
-      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-linux-arm64",
-      "digest": "sha256:f44167b188766231417f244904ff49b58391a32a6ed8b3b0fcc8e007a3c1dace"
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.5/gocker-linux-arm64",
+      "digest": "sha256:e44c6108b18533ae8624bd480dc30738268ad2804e3e20bd90349deb424a0580",
+      "size": 3866916
     },
     {
       "name": "gocker-windows-amd64.exe",
-      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/gocker-windows-amd64.exe",
-      "digest": "sha256:cb43d37f80d9235c279341079a4a091988a1c89afeffd14435ec5849c6b9c5b5"
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.5/gocker-windows-amd64.exe",
+      "digest": "sha256:6c0e03fb1070b4748f7c232431a1967684cf63f238907de4ad0405ef5d74803a",
+      "size": 6970368
     },
     {
       "name": "SHA256SUMS",
-      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.1/SHA256SUMS",
-      "digest": "sha256:da47d8fd07e4e5eaf70b4bd9ba173523b769b0b44361dbaf5517783be1b2883a"
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/Gocker/releases/download/v0.1.0-alpha.5/SHA256SUMS",
+      "digest": "sha256:ef86966921d58218f00d95e9c5b42085b7e08627523930d31115c3ffde9a9331",
+      "size": 659
     }
   ]
 }

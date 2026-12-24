@@ -67,6 +67,16 @@ const platforms = [
         </a>
       </div>
     ))}
+    <div class="chooser" role="group" aria-label="Filter downloads">
+      {['All platforms', 'Windows', 'Ubuntu', 'macOS'].map((label, i) => (
+        <button
+          data-filter={['', 'windows', 'linux', 'darwin'][i]}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
     {[
       [Monitor, 'Desktop', 'desktop'],
       [SquareTerminal, 'Standalone CLI', 'cli'],
@@ -92,12 +102,13 @@ const platforms = [
           const asset = files.find((a: any) => a.name === stem + key + ext)
           const portable = winDesktop && files.find((a: any) => a.name === stem + key + '.zip')
           return (
-            <div class="download">
+            <div class="download" data-platform={key}>
               <div>
                 <b>{platform}</b>
                 {asset && (
                   <small>
-                    {asset.version} · {coverage(key, asset.version)}
+                    {asset.version} · {asset.size && (asset.size / 1e6).toFixed(2) + ' MB · '}
+                    {coverage(key, asset.version)}
                   </small>
                 )}
                 {winDesktop && (
@@ -130,8 +141,8 @@ const platforms = [
       <h2>Installation and verification</h2>
       <p>
         These are preview builds. Read the release notes for platform test coverage. Verify the SHA-256
-        digest before installing. Windows alpha.3 handles Podman setup. On macOS install Podman
-        separately. Both need virtualization support.
+        digest before installing. Windows setup can download Podman for you. WSL2 needs hardware
+        virtualization. Mac downloads are pending verification.
       </p>
       <a href="/docs#install" class="more">
         View setup instructions <ArrowUpRight />
@@ -170,3 +181,16 @@ const platforms = [
     }
   }
 </style>
+
+<script>
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]')
+  filters.forEach(
+    (filter) =>
+      (filter.onclick = () => {
+        filters.forEach((button) => button.setAttribute('aria-pressed', String(button === filter)))
+        document.querySelectorAll<HTMLElement>('[data-platform]').forEach((row) => {
+          row.hidden = !row.dataset.platform?.startsWith(filter.dataset.filter || '')
+        })
+      }),
+  )
+</script>
