@@ -45,6 +45,10 @@ jobs:
         run: |
           Invoke-WebRequest 'https://github.com/podman-container-tools/podman/releases/download/v6.2.1/podman-installer-windows-amd64.msi' -OutFile podman.msi
           if ((Get-FileHash podman.msi).Hash -ne 'f53a29fccb6ff1ae999c293c20f340bdc13f7dfb1e6359fe7e67e7d2da5fa23c') { throw 'Podman digest mismatch' }
-          $msi = Start-Process msiexec.exe -ArgumentList "/i $PWD\podman.msi /qn /norestart WSLCheckbox=1" -Wait -PassThru
+          $msi = Start-Process msiexec.exe -ArgumentList "/i $PWD\podman.msi /qn /norestart ALLUSERS=1 WSLCheckbox=1" -Wait -PassThru
           if ($msi.ExitCode) { throw "MSI installation failed: $($msi.ExitCode)" }
+          $pod = Get-ChildItem "$env:ProgramFiles" -Recurse -Filter podman.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$pod) { throw 'No machine-wide Podman install' }
+          Write-Host "Podman installation $($pod.FullName)"
+          $env:PATH = "$($pod.DirectoryName);$env:PATH"
           ./tests/windows.ps1 -Runtime

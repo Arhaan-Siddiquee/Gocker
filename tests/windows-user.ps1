@@ -4,6 +4,7 @@ $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $env:USERPROFILE = Get-ItemPropertyValue "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid" ProfileImagePath
 $env:USERNAME = [Environment]::UserName
 $env:HOME = $env:USERPROFILE
+$env:PSModulePath = "$PSHOME\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
 $env:APPDATA = "$env:USERPROFILE\AppData\Roaming"
 $env:LOCALAPPDATA = "$env:USERPROFILE\AppData\Local"
 $env:TEMP = "$env:LOCALAPPDATA\Temp"
@@ -17,7 +18,8 @@ if (Test-Path "$root\runtime.flag") { & "$root\windows-runtime.ps1"; exit 0 }
 $setup = Start-Process "$root\setup.exe" -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=$env:LOCALAPPDATA\Programs\Gocker /LOG=$root\install.log" -Wait -PassThru
 if ($setup.ExitCode) { Get-Content "$root\install.log" -Tail 12; throw "Installer failed: $($setup.ExitCode)" }
 Set-Location "$env:LOCALAPPDATA\Programs\Gocker"
-if ((Get-FileHash .\gocker-desktop.exe).Hash -ne (Get-FileHash "$root\gocker-desktop.exe").Hash) { throw "Unexpected installed binary" }
+fc.exe /b .\gocker-desktop.exe "$root\gocker-desktop.exe"
+if ($LASTEXITCODE) { throw "Unexpected installed binary" }
 & .\gocker.exe version
 if ($LASTEXITCODE) { throw 'CLI did not launch' }
 $app = Start-Process .\gocker-desktop.exe -PassThru
