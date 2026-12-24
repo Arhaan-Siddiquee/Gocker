@@ -61,6 +61,7 @@ jobs:
             job="package ($os)"
             files=("gocker-$target$exe" "gocker-desktop-$target.$ext")
             if [[ "$version" == packaging/windows-version ]]; then
+              jq -e '.jobs|any(.name=="wsl" and .conclusion=="success")' jobs.json
               job=native
               files+=("gocker-desktop-windows-amd64-setup.exe")
             fi

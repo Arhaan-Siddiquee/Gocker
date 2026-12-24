@@ -1,8 +1,8 @@
 {
-  "run": 51516327567,
-  "source": "db31b483fd897b3897174a0a772983791b4abb0b",
+  "run": 51523471520,
+  "source": "ff62497aaddee69303e557d7d357221a1196342c",
   "platforms": [
     "windows-2025"
   ],
-  "notes": "Windows x64 preview for Linux containers. Download gocker-desktop-windows-amd64-setup.exe for a per-user installation including the CLI, or extract both files from the portable ZIP. The standalone CLI is also available. These builds are unsigned.\n\nEnable WSL2 and install Podman for Windows with the WSL provider and the WebView2 runtime. Open Desktop as a standard user and select Settings → Set up and start WSL2, or enter setup in Gocker CLI. [Windows guide](https://gocker-desktop.vercel.app/docs#windows).\n\nVerified on Windows Server 2025 under standard accounts. Installation, desktop launch, CLI and uninstall passed. With Podman 6.2.1, setup connected twice to a rootless WSL2 machine. BusyBox image pull, network, volume, HTTP on localhost, stats, inspection, cleanup and VM shutdown passed. Windows 11 hardware testing remains open.\n\n[Ubuntu downloads remain on alpha.1](https://github.com/Arhaan-Siddiquee/Gocker/releases/tag/v0.1.0-alpha.1).\n"
+  "notes": "Windows x64 preview. Install Gocker Desktop as a standard user and select **Set up Gocker**, or run `gocker setup` in the standalone CLI. Setup reuses Podman or downloads a private SHA-256 verified client from the official Podman 6.2.1 release. It then creates or reuses the rootless Linux machine. First setup needs internet access, hardware virtualization and WSL2. Desktop requires WebView2.\n\nIf WSL is unavailable, approve the Windows request, let installation finish and restart if prompted. Select setup again afterward. This path requires a working Windows WSL installer and was not tested on a PC with WSL disabled.\n\nVerified on Windows Server 2025 with WSL available and no preinstalled Podman. The installer, ZIP and CLI are unsigned. [Setup guide](https://gocker-desktop.vercel.app/docs#windows) · [Ubuntu downloads](https://github.com/Arhaan-Siddiquee/Gocker/releases/tag/v0.1.0-alpha.1).\n"
 }
