@@ -15,6 +15,7 @@ OutputBaseFilename=gocker-desktop-windows-amd64-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\out\gocker.ico
 UninstallDisplayIcon={app}\gocker-desktop.exe
 CloseApplications=yes
 

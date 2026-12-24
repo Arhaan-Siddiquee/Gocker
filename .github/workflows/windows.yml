@@ -1,7 +1,7 @@
 name: Windows desktop
 on:
   push:
-    paths: ['tests/windows*.ps1', '.github/workflows/windows.yml', 'internal/engine/*windows*', 'internal/engine/machine.go', 'internal/engine/runtime.go', 'packaging/windows.iss']
+    paths: ['packaging/windows-version', 'packaging/icon.mjs', 'main.go', 'shared/**', 'web/**', 'tests/windows*.ps1', '.github/workflows/windows.yml', 'internal/engine/*windows*', 'internal/engine/machine.go', 'internal/engine/runtime.go', 'packaging/windows.iss']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,13 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --prefix web && npm run build --prefix web
+      - name: Build app and installer icons
+        shell: bash
+        run: |
+          mkdir -p out
+          npm ci --prefix site --ignore-scripts
+          node packaging/icon.mjs
+          go run github.com/akavel/rsrc@v0.10.2 -ico out/gocker.ico -o icon_windows_amd64.syso
       - shell: bash
         run: VERSION=$(cat packaging/windows-version) bash packaging/build.sh
       - name: Build per-user setup

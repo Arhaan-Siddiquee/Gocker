@@ -30,7 +30,7 @@ for i in $(seq 1 150); do
     pid=$!
     reopened=$(timeout 30 xdotool search --sync --onlyvisible --name 'Gocker Desktop' | head -1)
     sleep 7
-    xdotool mousemove --window "$reopened" 105 195 click 1
+    xdotool mousemove --window "$reopened" 105 164 click 1
     sleep 2
     import -window "$reopened" out/screens/reopened.png
     tesseract out/screens/reopened.png out/screens/reopened 2>/dev/null

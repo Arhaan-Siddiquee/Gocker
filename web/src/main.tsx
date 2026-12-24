@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import {
+  Minus,
+  PanelRight,
   LayoutGrid,
   Box,
   Layers,
@@ -240,8 +242,8 @@ function Docs() {
       <section className="panel stack">
         <h2>Run your first container</h2>
         <p>
-          Install Podman 4.9 or newer. On macOS or Windows, set up the gocker machine from
-          Settings. Linux uses your regular account.
+          On Windows choose Set up Gocker. On Linux and macOS use Podman 4.9 or newer. Linux runs as your
+          regular user. On macOS start the machine from Settings.
         </p>
         <h3>1. Pull an image</h3>
         <p>
@@ -281,7 +283,36 @@ function Docs() {
   )
 }
 type Job = { id: string; q: Request; text: string; pending: boolean; error?: string }
+function WindowControls() {
+  return (
+    <div className="win-buttons">
+      <button aria-label="Minimize" onClick={() => window.runtime.WindowMinimise()}>
+        <Minus />
+      </button>
+      <button aria-label="Maximize or restore" onClick={() => window.runtime.WindowToggleMaximise()}>
+        <Square />
+      </button>
+      <button aria-label="Close Gocker" onClick={() => window.runtime.Quit()}>
+        <X />
+      </button>
+    </div>
+  )
+}
 function App() {
+  const [compact, collapse] = useState(false)
+  const [term, find] = useState('')
+  const palette = useRef<HTMLDialogElement>(null)
+  const choices = routes.filter((p) => p.toLowerCase().includes(term.trim().toLowerCase()))
+  function jump(p: Page) {
+    palette.current?.close()
+    go(p)
+  }
+  function openSearch() {
+    find('')
+    palette.current?.showModal()
+    palette.current?.querySelector('input')?.focus()
+  }
+
   const [s, set] = useState<State>(),
     [page, route] = useState<Page>('Overview'),
     [filter, setFilter] = useState('All'),
@@ -334,6 +365,16 @@ function App() {
   }, [job?.text])
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === 'k' &&
+        !form &&
+        !job &&
+        page !== 'Terminal'
+      ) {
+        e.preventDefault()
+        openSearch()
+      }
       if (e.key === 'Escape') {
         if (!job?.pending) show(undefined)
         edit(undefined)
@@ -341,7 +382,7 @@ function App() {
     }
     window.addEventListener('keydown', fn)
     return () => window.removeEventListener('keydown', fn)
-  }, [job?.pending])
+  }, [job, form, page])
   function go(p: Page) {
     route(p)
     search('')
@@ -386,6 +427,7 @@ function App() {
   if (!s)
     return (
       <div className="ambient start">
+        {navigator.userAgent.includes('Windows') && <WindowControls />}
         <div className="glass p-8">
           <h2>Gocker Desktop</h2>
           <p>{notice || 'Connecting to the local engine…'}</p>
@@ -414,25 +456,38 @@ function App() {
       )
     : []
   const setup = (
-    <section className="panel stack">
+    <section className={'panel stack bootstrap' + (online ? '' : ' onboarding')}>
+      {!online && (
+        <>
+          <img
+            className="engine-art"
+            src={new URL('../../shared/engine.svg', import.meta.url).href}
+            alt=""
+          />
+          <span className="eyebrow">Getting started</span>
+        </>
+      )}
       <div className="line">
         <h3>{online ? 'Runtime connection' : 'Set up the local engine'}</h3>
-        <Monitor />
       </div>
-      {s.Problem && <p className="error break-words">{s.Problem}</p>}
+      {s.Problem && !s.Problem.startsWith('Podman is missing') && (
+        <p className="error break-words">{s.Problem}</p>
+      )}
       <p>
         {s.Platform === 'linux'
           ? 'Use rootless Podman 4.9+ with subordinate user IDs and cgroups v2. The Linux package installs the runtime dependency.'
           : s.Platform === 'windows'
-            ? 'Setup reuses Podman or downloads a verified copy for Gocker and starts a rootless Linux machine. If WSL is missing, Windows may ask for administrator approval. Finish installation, restart if prompted, then choose Set up Gocker again.'
+            ? 'Gocker uses WSL2 to run Linux containers. Setup downloads a verified Podman client if needed. If Windows requests approval or a restart, finish installation and run setup again.'
             : 'Install Podman 4.9+ and enable ' +
-            'virtualization' +
-            '. Setup creates the rootless gocker machine if needed, starts it and checks the connection. The first run downloads a Linux image.'}
+              'virtualization' +
+              '. Setup creates the rootless gocker machine if needed, starts it and checks the connection. The first run downloads a Linux image.'}
       </p>
       <div className="flex gap-2 flex-wrap">
-        {s.Platform !== 'windows' && <button onClick={() => api.Open('podman')}>
-          Install Podman <ExternalLink />
-        </button>}
+        {s.Platform !== 'windows' && (
+          <button onClick={() => api.Open('podman')}>
+            Install Podman <ExternalLink />
+          </button>
+        )}
         {s.Platform === 'windows' && <button onClick={() => api.Open('wsl')}>WSL2 guide</button>}
         {s.Platform !== 'linux' &&
           (!online ? (
@@ -564,11 +619,11 @@ function App() {
   }
   return (
     <div className={'ambient desktop ' + s.Config.Appearance}>
-      <div className="shell glass">
+      <div className="shell">
         <nav>
           <div className="brand">
-            <img src={new URL('../../shared/mark.svg', import.meta.url).href} width="25" />
-            Gocker<span>Desktop</span>
+            <img src={new URL('../../shared/mark.svg', import.meta.url).href} width="31" />
+            Gocker
           </div>
           <div className="navlist">
             {routes.map((p, i) => {
@@ -597,22 +652,35 @@ function App() {
           </button>
         </nav>
         <main>
-          <header className="line bar">
+          <header className={'line bar ' + s.Platform}>
             <div className="crumb">
               <Monitor /> Local <ChevronRight /> <b>{page}</b>
             </div>
             <div className="flex items-center gap-3">
+              <button className="jump" onClick={openSearch} title="Go to a page">
+                <Search /> <span>Jump to</span>
+                {page !== 'Terminal' && <kbd>Ctrl K</kbd>}
+              </button>
               <span className={'status ' + (online ? 'good' : '')}>
                 {online ? 'Connected' : 'Offline'}
               </span>
               <button title="Refresh" onClick={refresh}>
                 <RefreshCw className={loading ? 'spin' : ''} />
               </button>
+              <button
+                className="inspect-toggle"
+                title="Toggle engine details"
+                aria-pressed={!compact}
+                onClick={() => collapse(!compact)}
+              >
+                <PanelRight />
+              </button>
+              {s.Platform === 'windows' && <WindowControls />}
             </div>
           </header>
-          <div className="content">
+          <div className={compact ? 'content compact' : 'content'}>
             <section className="workspace">
-              <div className="line heading">
+              <div key={page} className="line heading">
                 <h1>{page}</h1>
                 {action && online && (
                   <button className="primary" onClick={() => edit({ Action: action })}>
@@ -627,6 +695,24 @@ function App() {
                 page !== 'Activity' &&
                 page !== 'Settings' &&
                 setup}
+              {!online && page === 'Overview' && (
+                <div className="learn">
+                  <button onClick={() => go('Documentation')}>
+                    <BookOpen />
+                    <span>
+                      First container<small>From image to running app</small>
+                    </span>
+                    <ChevronRight />
+                  </button>
+                  <button onClick={() => go('Settings')}>
+                    <Settings2 />
+                    <span>
+                      Engine settings<small>Resources and diagnostics</small>
+                    </span>
+                    <ChevronRight />
+                  </button>
+                </div>
+              )}
               {s.Warnings?.length && (
                 <details className="warning">
                   <summary>Some runtime data is unavailable</summary>
@@ -857,6 +943,37 @@ function App() {
           </div>
         </main>
       </div>
+      <dialog
+        ref={palette}
+        className="palette glass"
+        aria-label="Go to a page"
+        onClick={(e) => {
+          if (e.target === palette.current) palette.current?.close()
+        }}
+      >
+        <div>
+          <input
+            placeholder="Find a workspace or tool…"
+            aria-label="Search pages"
+            value={term}
+            onChange={(e) => find(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && choices[0]) jump(choices[0])
+            }}
+          />
+          {choices.map((p) => {
+            const I = pages[p]
+            return (
+              <button key={p} onClick={() => jump(p)}>
+                <I />
+                {p}
+                <ChevronRight />
+              </button>
+            )
+          })}
+          {!choices.length && <p>No matching pages</p>}
+        </div>
+      </dialog>
       {form && <Form s={s} q={form} run={run} close={() => edit(undefined)} />}
       {job && (
         <div className="overlay">

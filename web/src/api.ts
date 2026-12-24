@@ -64,6 +64,9 @@ declare global {
   interface Window {
     go: { main: { Desktop: Bridge } }
     runtime: {
+      WindowMinimise(): void
+      WindowToggleMaximise(): void
+      Quit(): void
       EventsOn: (key: string, fn: (message: string) => void) => () => void
       ClipboardSetText: (v: string) => Promise<void>
       ClipboardGetText: () => Promise<string>

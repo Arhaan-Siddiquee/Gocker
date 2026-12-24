@@ -11,6 +11,7 @@ import (
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/windows"
 	wr "github.com/wailsapp/wails/v2/pkg/runtime"
 	"golang.org/x/mod/semver"
 	"io"
@@ -230,8 +231,14 @@ func main() {
 	}
 	d := &Desktop{e: e, jobs: map[string]context.CancelFunc{}, sessions: map[string]*session{}}
 	root, _ := fs.Sub(assets, "web/dist")
+	bg := options.NewRGB(10, 13, 17)
+	if runtime.GOOS == "windows" {
+		bg = options.NewRGBA(0, 0, 0, 0)
+	}
 	err = wails.Run(&options.App{
-		Title: "Gocker Desktop", Width: 1340, Height: 860, MinWidth: 930, MinHeight: 650, BackgroundColour: options.NewRGB(10, 13, 17),
+		Title: "Gocker Desktop", Width: 1340, Height: 860, MinWidth: 930, MinHeight: 650, BackgroundColour: bg,
+		Frameless:   runtime.GOOS == "windows",
+		Windows:     &windows.Options{WebviewIsTransparent: true, WindowIsTranslucent: true, BackdropType: windows.Acrylic},
 		AssetServer: &assetserver.Options{Assets: root}, OnStartup: func(ctx context.Context) { d.ctx = ctx }, OnShutdown: d.shutdown,
 		Bind: []interface{}{d}, ErrorFormatter: func(err error) any { return strings.TrimSpace(err.Error()) },
 	})

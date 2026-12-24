@@ -37,7 +37,7 @@ capture(){
  cat "out/screens/$1.txt"
 }
 capture overview
-xdotool mousemove --window "$win" 105 195 click 1
+xdotool mousemove --window "$win" 105 164 click 1
 capture containers
 grep -iq 'Gocker' out/screens/overview.txt
 grep -iq 'worker' out/screens/containers.txt
