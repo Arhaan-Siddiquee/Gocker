@@ -1,7 +1,7 @@
 name: Windows desktop
 on:
   push:
-    paths: ['tests/windows*.ps1', '.github/workflows/windows.yml', 'internal/engine/*windows*', 'packaging/windows.iss']
+    paths: ['tests/windows*.ps1', '.github/workflows/windows.yml', 'internal/engine/*windows*', 'internal/engine/machine.go', 'internal/engine/runtime.go', 'packaging/windows.iss']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,25 +27,33 @@ jobs:
           $version = (Get-Content packaging/windows-version).Trim()
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DGockerVersion=$version" packaging/windows.iss
       - name: Standard user smoke test
-        id: smoke
         run: ./tests/windows.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: package-windows-2025
           path: dist/
           if-no-files-found: error
+  wsl:
+    needs: native
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: package-windows-2025
+          path: dist
+      - run: Expand-Archive dist/gocker-desktop-windows-amd64.zip -DestinationPath out
       - name: Test WSL2 availability
-        if: always()
         run: |
           wsl --version
           Get-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform | Select-Object State
           Get-CimInstance Win32_Processor | Format-List VirtualizationFirmwareEnabled, SecondLevelAddressTranslationExtensions
       - name: Install verified Podman client and exercise WSL2
-        if: always() && steps.smoke.outcome != 'skipped'
         run: |
           Invoke-WebRequest 'https://github.com/podman-container-tools/podman/releases/download/v6.2.1/podman-installer-windows-amd64.msi' -OutFile podman.msi
           if ((Get-FileHash podman.msi).Hash -ne 'f53a29fccb6ff1ae999c293c20f340bdc13f7dfb1e6359fe7e67e7d2da5fa23c') { throw 'Podman digest mismatch' }
-          $msi = Start-Process msiexec.exe -ArgumentList "/i $PWD\podman.msi /qn /norestart ALLUSERS=1 WSLCheckbox=1" -Wait -PassThru
+          $msi = Start-Process msiexec.exe -ArgumentList "/i $PWD\podman.msi /qn /norestart ALLUSERS=1 MACHINE_PROVIDER=wsl" -Wait -PassThru
           if ($msi.ExitCode) { throw "MSI installation failed: $($msi.ExitCode)" }
           $pod = Get-ChildItem "$env:ProgramFiles" -Recurse -Filter podman.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           if (!$pod) { throw 'No machine-wide Podman install' }

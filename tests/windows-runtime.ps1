@@ -3,10 +3,14 @@ Set-Location $PSScriptRoot
 $env:CONTAINERS_MACHINE_PROVIDER = 'wsl'
 $env:PATH = "$env:ProgramFiles\RedHat\Podman;$env:ProgramFiles\Podman;" + [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $env:PATH
 function Invoke-Gocker {
+    Write-Host "Running gocker $($args[0])"
     & .\gocker.exe @args
     if ($LASTEXITCODE) { throw "gocker $($args[0]) failed" }
 }
+Write-Host "Checking WSL"
+$env:WSL_UTF8 = "1"
 wsl.exe --status
+Write-Host "Checking Podman"
 podman.exe --version
 Invoke-Gocker setup
 Invoke-Gocker setup
